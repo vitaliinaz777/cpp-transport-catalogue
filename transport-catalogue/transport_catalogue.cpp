@@ -1,118 +1,124 @@
 #include "transport_catalogue.h"
-#include <execution>
- 
-namespace transport_catalogue {  
-    
-void TransportCatalogue::add_stop(Stop&& stop) {
-    stops.push_back(std::move(stop));
-    Stop* stop_buf = &stops.back();
-    stopname_to_stop.insert(transport_catalogue::StopMap::value_type(stop_buf->name, stop_buf));
+#include <unordered_set>
+#include <sstream>
+#include <iomanip>
+#include <algorithm>
+
+// using namespace tc;
+
+void tc::TransportCatalogue::AddStop(Stop stop) {
+    stops_.push_back(std::move(stop));
+    stopname_to_stop_[stops_.back().name_] =
+        &stops_.back(); // Добавляем в хеш-таблицу stopname_to_stop_ пару ключ-значение, где ключ - это название
+                        // остановки, а значение - это указатель на эту остановку в deque<Stop> stops_
 }
- 
-void TransportCatalogue::add_bus(Bus&& bus) {
-    Bus* bus_buf;
-    
-    buses.push_back(std::move(bus)); 
-    bus_buf = &buses.back();
-    busname_to_bus.insert(BusMap::value_type(bus_buf->name, bus_buf));
- 
-    for (Stop* stop : bus_buf->stops) {
-         stop->buses.push_back(bus_buf);
-    }
-    
-    bus_buf->route_length = get_distance_to_bus(bus_buf);
-}
- 
-void TransportCatalogue::add_distance(const std::vector<Distance>& distances) {
-    for (auto distance : distances){
-        auto dist_pair = std::make_pair(distance.A, distance.B);
-        distance_to_stop.insert(DistanceMap::value_type(dist_pair, distance.distance));
+
+void tc::TransportCatalogue::AddBus(Bus bus) {
+    buses_.push_back(std::move(bus));
+    busname_to_bus_[buses_.back().name_] =
+        &buses_.back(); // Добавляем в хеш-таблицу busname_to_bus_ пару ключ-значение, где ключ - это название маршрута,
+                        // а значение - это указатель на этот маршрут в deque<Bus> buses_
+
+    // Для каждой остановки маршрута добавляем указатель на этот маршрут в хеш-таблицу stop_to_buses_
+    for (const auto& stop_ptr : buses_.back().stops_) {
+        if (stop_ptr) { // Если указатель на остановку не равен nullptr, то добавляем указатель на маршрут в множество маршрутов,
+                        // проходящих через эту остановку в хеш-таблице stop_to_buses_
+            stop_to_buses_[stop_ptr].insert(&buses_.back());
+        }
     }
 }
- 
-Bus* TransportCatalogue::get_bus(std::string_view bus_name) {   
-    if(busname_to_bus.empty()){
-        return nullptr;
+
+const tc::Stop* tc::TransportCatalogue::FindStop(std::string name) const {
+    auto it = stopname_to_stop_.find(name);
+    if (it != stopname_to_stop_.end())
+    { // Если ключ найден в хеш-таблице stopname_to_stop_, то возвращаем указатель на остановку, который соответствует
+      // этому ключу
+        return it->second;
     }
-    
-    try{
-        return busname_to_bus.at(bus_name);
-    } 
-    catch(const std::out_of_range &e){
-        return nullptr;
+    return nullptr; // Если ключ не найден в хеш-таблице stopname_to_stop_, то возвращаем nullptr, что означает, что
+                    // остановка не найдена
+}
+
+const tc::Bus* tc::TransportCatalogue::FindBus(std::string name) const {
+    auto it = busname_to_bus_.find(name);
+    if (it != busname_to_bus_.end())
+    { //  Если ключ найден в хеш-таблице busname_to_bus_, то возвращаем указатель на маршрут, который соответствует
+      //  этому
+        return it->second;
     }
+    return nullptr; // Если ключ не найден в хеш-таблице busname_to_bus_, то возвращаем nullptr, что означает, что
+                    // маршрут не найден
 }
- 
-Stop* TransportCatalogue::get_stop(std::string_view stop_name) {
-    if(stopname_to_stop.empty()){
-        return nullptr;
+
+// Получает информацию о маршруте, setprecision(6) для 6 значащих цифр
+std::string tc::TransportCatalogue::GetBusInfo(std::string name) const {
+    const tc::Bus* bus = FindBus(name);
+    if (!bus) {
+        return "Bus " + name + ": not found";
     }
-    
-    try {
-        return stopname_to_stop.at(stop_name);
-    } catch(const std::out_of_range &e) {
-        return nullptr;
+
+    std::unordered_set<std::string_view> unique_stops;
+    double route_length = 0.0;
+
+    // Проходим по всем остановкам маршрута и добавляем их названия в множество unique_stops для подсчёта количества
+    // уникальных остановок.
+    for (size_t i = 0; i < bus->stops_.size(); ++i) {
+        const Stop *stop = bus->stops_[i]; // Получаем указатель на остановку по индексу i в векторе stops_ маршрута
+        // Если указатель на остановку не равен nullptr, то добавляем название этой остановки в множество unique_stops
+        if (stop){ 
+            unique_stops.insert(stop->name_);
+            // Если указатель на остановку не равен nullptr и это не первая остановка маршрута, то вычисляем расстояние
+            // от предыдущей остановки до текущей остановки и добавляем это расстояние к общей длине маршрута
+            // route_length
+            if (i > 0 && bus->stops_[i - 1]) { 
+                route_length += geo::ComputeDistance(bus->stops_[i - 1]->coordinates_, stop->coordinates_);
+            }
+        }
     }
+
+    std::ostringstream oss;
+    oss << "Bus " << name << ": "
+        << bus->stops_.size() << " stops on route, "
+        << unique_stops.size() << " unique stops, "
+        << std::setprecision(6) << route_length << " route length";
+    return oss.str();
 }
- 
-std::unordered_set<const Stop*> TransportCatalogue::get_uniq_stops(Bus* bus) {
-    std::unordered_set<const Stop*> unique_stops;
-    
-    unique_stops.insert(bus->stops.begin(), bus->stops.end());
-    
-    return unique_stops;
-}
- 
-double TransportCatalogue::get_length(Bus* bus) {
-    return transform_reduce(next(bus->stops.begin()), 
-                            bus->stops.end(), 
-                            bus->stops.begin(),
-                            0.0,
-                            std::plus<>{},
-                            [](const Stop* lhs, const Stop* rhs) { 
-                                return detail::geo::compute_distance({(*lhs).latitude,
-                                                        (*lhs).longitude}, {(*rhs).latitude,
-                                                                              (*rhs).longitude});
-                            });
-}
- 
-std::unordered_set<const Bus*> TransportCatalogue::stop_get_uniq_buses(Stop* stop){    
-    std::unordered_set<const Bus*> unique_stops;    
-      
-    unique_stops.insert(stop->buses.begin(), stop->buses.end());   
-    
-    return unique_stops;
-}
- 
-size_t TransportCatalogue::get_distance_stop(const Stop* begin, const Stop* finish) {
-    if(distance_to_stop.empty()){
-        return 0;
+
+// Получает множество указателей на маршруты, которые проходят через остановку с данным именем
+std::unordered_set<const tc::Bus*> tc::TransportCatalogue::GetBusesByStop(std::string stop_name) const {
+    const Stop* stop = FindStop(stop_name);
+    if (!stop) {
+        return {};
     }
-    
-    try {
-        
-        auto dist_pair = std::make_pair(begin, finish);
-        return distance_to_stop.at(dist_pair);
-        
-    } catch(const std::out_of_range &e) {
-        
-        try {
-            auto dist_pair = std::make_pair(finish, begin);
-            return distance_to_stop.at(dist_pair);
-        } catch(const std::out_of_range &e) {
-            return 0;    
-        } 
-        
-    } 
-}
- 
-size_t TransportCatalogue::get_distance_to_bus(Bus* bus) {
-    size_t distance = 0;
-    auto stops_size = bus->stops.size() - 1;
-    for (int i = 0; i < stops_size; i++) {
-        distance += get_distance_stop(bus->stops[i], bus->stops[i+1]);
+    auto it = stop_to_buses_.find(stop);
+    if (it != stop_to_buses_.end()) {
+        return it->second;
     }
-    return distance;
+    return {};
 }
-    
-}//end namespace transport_catalogue
+
+// Получает информацию об остановке
+std::string tc::TransportCatalogue::GetStopInfo(std::string name) const {
+    const tc::Stop* stop = FindStop(name); // Получаем указатель на остановку по её названию с помощью метода FindStop
+    if (!stop) {
+        return "Stop " + name + ": not found";
+    }
+
+    auto buses = GetBusesByStop(name); // Получаем множество указателей на маршруты, которые проходят через эту остановку с помощью метода GetBusesByStop
+    if (buses.empty()) {
+        return "Stop " + name + ": no buses";
+    }
+
+    std::vector<std::string_view> bus_names; // Создаём вектор для хранения названий маршрутов, которые проходят через эту остановку
+    for (const auto& bus : buses) {
+        bus_names.push_back(bus->name_);
+    }
+    std::sort(bus_names.begin(), bus_names.end()); // Сортируем названия маршрутов в алфавитном порядке
+
+    std::ostringstream oss; // Создаём поток для формирования строки с информацией об остановке
+    oss << "Stop " << name << ": buses";
+    for (const auto& bus_name : bus_names) {
+        oss << " " << bus_name;
+    }
+    return oss.str();
+}
