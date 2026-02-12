@@ -155,7 +155,7 @@ void tc::input_reader::InputReader::ApplyCommands([[maybe_unused]] tc::Transport
             auto route_stops = detail::ParseRoute(command.description); // Разбиваем строку с описанием маршрута на названия остановок
 
             Bus bus;
-            bus.name_ = command.id; // Устанавливаем название маршрута
+            bus.name = command.id; // Устанавливаем название маршрута
 
             // Определяем, является ли маршрут кольцевым
             bool is_roundtrip = false;
@@ -166,15 +166,15 @@ void tc::input_reader::InputReader::ApplyCommands([[maybe_unused]] tc::Transport
             {
                 is_roundtrip = true;
             }
-            bus.is_roundtrip_ = is_roundtrip;
+            bus.is_roundtrip = is_roundtrip;
 
             // Заполняем вектор указателей на остановки маршрута
             for (const auto &stop_name : route_stops){
                 auto stop_ptr = catalogue.FindStop(std::string(stop_name)); // Находим указатель на остановку по её названию
                 if (stop_ptr){
-                    bus.stops_.push_back(stop_ptr); // Если остановка найдена, добавляем её указатель в вектор stops_ маршрута
+                    bus.stops.push_back(stop_ptr); // Если остановка найдена, добавляем её указатель в вектор stops_ маршрута
                 }else{
-                    bus.stops_.push_back(nullptr); // Если остановка не найдена, добавляем nullptr в вектор stops_ маршрута
+                    bus.stops.push_back(nullptr); // Если остановка не найдена, добавляем nullptr в вектор stops_ маршрута
                 }
             }
 
