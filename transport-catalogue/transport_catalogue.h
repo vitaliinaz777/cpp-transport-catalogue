@@ -10,7 +10,6 @@
  
 #include <unordered_map>
 #include <unordered_set>
-#include <set>
  
 #include "geo.h"
 
@@ -34,20 +33,20 @@ struct Bus
 };
 
 struct BusInfo {
-	std::string name; // название маршрута
+	const Bus* bus; // указатель на маршрут, для которого запрашивается информация
 	size_t stop_count; // количество остановок на маршруте
 	size_t unique_stop_count; // количество уникальных остановок на маршруте
 	double route_length; // длина маршрута
 };
 
 struct StopInfo {
-	std::string name; // название остановки
-	std::set<std::string_view> buses; // множество названий маршрутов, проходящих через эту остановку
+	const Stop* stop; // указатель на остановку, для которой запрашивается информация
+	std::unordered_set<std::string_view> buses; // множество названий маршрутов, проходящих через эту остановку
 };
 
 
 class TransportCatalogue {
-	public:
+public:
 	// Добавляет структуру Stop в базу, принимает объект Stop по rvalue-ссылке, 
 	// что позволяет переместить его в контейнер stops_ без лишнего копирования.
 	void AddStop(const Stop& stop);
@@ -59,23 +58,21 @@ class TransportCatalogue {
 	void AddBus(const Bus& bus);
 
 	// Ищет остановку по имени, возвращает указатель на остановку или nullptr, если остановка не найдена
-	const Stop* FindStop(const std::string& name) const;
+	const Stop* FindStop(const std::string_view name) const;
 
 	// Ищет маршрут по имени, возвращает указатель на маршрут или nullptr, если маршрут не найден
-	const Bus* FindBus(const std::string& name) const;
+	const Bus* FindBus(const std::string_view name) const;
 
 	// Получает множество указателей на маршруты, которые проходят через остановку с данным именем
-	std::unordered_set<const Bus*> GetBusesByStop(const std::string& stop_name) const;
+	std::unordered_set<const Bus*> GetBusesByStop(const std::string_view stop_name) const;
 
 	// Получает информацию о маршруте
-	BusInfo GetBusInfo(const std::string& name) const;
+	BusInfo GetBusInfo(const std::string_view name) const;
 
 	// Получает информацию об остановке
-	StopInfo GetStopInfo(const std::string& name) const;
+	StopInfo GetStopInfo(const std::string_view name) const;
 
-
-
-	private:
+private:
 	// Все остановки хранятся в deque, чтобы указатели на них не инвалидировались 
 	// при добавлении новых остановок
 	std::deque<Stop> stops_;
