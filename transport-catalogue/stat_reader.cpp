@@ -18,8 +18,29 @@ void tc::stat_reader::ParseAndPrintStat(const TransportCatalogue& transport_cata
     }
 
     if (command == "Bus") {
-        output << transport_catalogue.GetBusInfo(name) << std::endl; // Получаем информацию о маршруте и выводим её в поток output
+        // Получаем информацию о маршруте и выводим её в поток output
+        tc::BusInfo bus_info = transport_catalogue.GetBusInfo(name); // Получаем информацию о маршруте с помощью метода GetBusInfo
+        if (bus_info.stop_count == 0) { // Если количество остановок на маршруте равно нулю, значит маршрут не найден
+            output << "Bus " << name << ": not found" << std::endl; // Выводим сообщение о том, что маршрут не найден
+        } else { // Если маршрут найден, выводим информацию о маршруте в формате: "Bus {name}: {stop_count} stops on route, {unique_stop_count} unique stops, {route_length} route length"
+            output << "Bus " << name << ": "
+                   << bus_info.stop_count << " stops on route, "
+                   << bus_info.unique_stop_count << " unique stops, "
+                   << std::setprecision(6) << bus_info.route_length << " route length" << std::endl;
+        }
     } else if (command == "Stop") {
-        output << transport_catalogue.GetStopInfo(name) << std::endl; // Получаем информацию об остановке и выводим её в поток output
+        // Получаем информацию об остановке и выводим её в поток output
+        tc::StopInfo stop_info = transport_catalogue.GetStopInfo(name); // Получаем информацию об остановке с помощью метода GetStopInfo
+        if( stop_info.name.empty()) { // Если название остановки пустое, значит остановка не найдена
+            output << "Stop " << name << ": not found" << std::endl; // Выводим сообщение о том, что остановка не найдена
+        } else if (stop_info.buses.empty()) { // Если множество названий маршрутов, проходящих через эту остановку, пустое, значит через неё не проходит ни один маршрут
+            output << "Stop " << name << ": no buses" << std::endl; // Выводим сообщение о том, что через эту остановку не проходит ни один маршрут
+        } else { // Если через остановку проходят маршруты, выводим информацию об остановке в формате: "Stop {name}: buses {bus1} {bus2} ...", где {bus1}, {bus2} и т.д. - это названия маршрутов, проходящих через эту остановку, отсортированные в алфавитном порядке
+            output << "Stop " << name << ": buses";
+            for (const auto& bus_name : stop_info.buses) {
+                output << " " << bus_name;
+            }
+            output << std::endl;
+        }
     }
 }
