@@ -6,15 +6,15 @@
 
 // using namespace tc;
 
-void tc::TransportCatalogue::AddStop(Stop&& stop) {
-    stops_.push_back(std::move(stop));
+void tc::TransportCatalogue::AddStop(const Stop& stop) {
+    stops_.push_back(stop);
     stopname_to_stop_[stops_.back().name] =
         &stops_.back(); // Добавляем в хеш-таблицу stopname_to_stop_ пару ключ-значение, где ключ - это название
                         // остановки, а значение - это указатель на эту остановку в deque<Stop> stops_
 }
 
-void tc::TransportCatalogue::AddBus(Bus&& bus) {
-    buses_.push_back(std::move(bus));
+void tc::TransportCatalogue::AddBus(const Bus& bus) {
+    buses_.push_back(bus);
     busname_to_bus_[buses_.back().name] =
         &buses_.back(); // Добавляем в хеш-таблицу busname_to_bus_ пару ключ-значение, где ключ - это название маршрута,
                         // а значение - это указатель на этот маршрут в deque<Bus> buses_
