@@ -28,7 +28,7 @@ void tc::TransportCatalogue::AddBus(const Bus& bus) {
     }
 }
 
-const tc::Stop* tc::TransportCatalogue::FindStop(const std::string& name) const {
+const tc::Stop* tc::TransportCatalogue::FindStop(std::string_view name) const {
     auto it = stopname_to_stop_.find(name);
     if (it != stopname_to_stop_.end())
     { // Если ключ найден в хеш-таблице stopname_to_stop_, то возвращаем указатель на остановку, который соответствует
@@ -39,7 +39,7 @@ const tc::Stop* tc::TransportCatalogue::FindStop(const std::string& name) const 
                     // остановка не найдена
 }
 
-const tc::Bus* tc::TransportCatalogue::FindBus(const std::string& name) const {
+const tc::Bus* tc::TransportCatalogue::FindBus(std::string_view name) const {
     auto it = busname_to_bus_.find(name);
     if (it != busname_to_bus_.end())
     { //  Если ключ найден в хеш-таблице busname_to_bus_, то возвращаем указатель на маршрут, который соответствует
@@ -51,10 +51,10 @@ const tc::Bus* tc::TransportCatalogue::FindBus(const std::string& name) const {
 }
 
 // Получает информацию о маршруте, setprecision(6) для 6 значащих цифр
-tc::BusInfo tc::TransportCatalogue::GetBusInfo(const std::string& name) const {
+tc::BusInfo tc::TransportCatalogue::GetBusInfo(const std::string_view name) const {
     const tc::Bus* bus = FindBus(name);
     if (!bus) {
-        return {name, 0, 0, 0.0}; // Если маршрут не найден, возвращаем структуру BusInfo с нулевыми значениями для количества
+        return {nullptr, 0, 0, 0.0}; // Если маршрут не найден, возвращаем структуру BusInfo с нулевыми значениями для, указателя количества
                          // остановок, уникальных остановок и длины маршрута
     }
 
@@ -77,11 +77,11 @@ tc::BusInfo tc::TransportCatalogue::GetBusInfo(const std::string& name) const {
         }
     }
 
-    return {name, bus->stops.size(), unique_stops.size(), route_length};
+    return {bus, bus->stops.size(), unique_stops.size(), route_length};
 }
 
 // Получает множество указателей на маршруты, которые проходят через остановку с данным именем
-std::unordered_set<const tc::Bus*> tc::TransportCatalogue::GetBusesByStop(const std::string& stop_name) const {
+std::unordered_set<const tc::Bus*> tc::TransportCatalogue::GetBusesByStop(const std::string_view stop_name) const {
     const Stop* stop = FindStop(stop_name);
     if (!stop) {
         return {};
@@ -94,22 +94,22 @@ std::unordered_set<const tc::Bus*> tc::TransportCatalogue::GetBusesByStop(const 
 }
 
 // Получает информацию об остановке
-tc::StopInfo tc::TransportCatalogue::GetStopInfo(const std::string& name) const {
+tc::StopInfo tc::TransportCatalogue::GetStopInfo(const std::string_view name) const {
     const tc::Stop* stop = FindStop(name); // Получаем указатель на остановку по её названию с помощью метода FindStop
     if (!stop) {
-        return {"", {}}; // Если остановка не найдена, возвращаем структуру StopInfo с пустым названием и пустым множеством названий маршрутов
+        return {nullptr, {}}; // Если остановка не найдена, возвращаем структуру StopInfo с пустым названием и пустым множеством названий маршрутов
     }
 
     auto buses = GetBusesByStop(name);
     if (buses.empty()) {
-        return {name, {}}; // Если через остановку не проходит ни один маршрут, возвращаем структуру StopInfo с пустым множеством названий маршрутов
+        return {stop, {}}; // Если через остановку не проходит ни один маршрут, возвращаем структуру StopInfo с пустым множеством названий маршрутов
     }
 
     // Создаём хеш-таблицу для хранения названий маршрутов, которые проходят через эту остановку
-    std::set<std::string_view> bus_names; 
+    std::unordered_set<std::string_view> bus_names; 
     for (const auto& bus : buses) {
-        bus_names.insert(bus->name);
+        bus_names.insert(bus->name); // Добавляем название маршрута в множество bus_names
     }
 
-    return {name, bus_names}; // Возвращаем структуру StopInfo с названием остановки и множеством названий маршрутов, которые проходят через эту остановку
+    return {stop, bus_names}; // Возвращаем структуру StopInfo с названием остановки и множеством названий маршрутов, которые проходят через эту остановку
 }
