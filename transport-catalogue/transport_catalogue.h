@@ -10,52 +10,68 @@
  
 #include <unordered_map>
 #include <unordered_set>
+#include <set>
  
 #include "geo.h"
 
 namespace tc {
 
-// Остановка
 struct Stop {
-	std::string name_;
-	geo::Coordinates coordinates_;
+	std::string name;
+	geo::Coordinates coordinates;
 };
 
 // Маршрут
 struct Bus
 {
-	std::string name_; // название маршрута
+	std::string name; // название маршрута
 
 	// Вектор указателей на остановки маршрута в порядке следования.
 	// Для некольцевого маршрута последние остановки дублируются в обратном порядке.
 	// Сами остановки хранятся в TransportCatalogue в deque<Stop> stops_;
-	std::vector<const Stop*> stops_; 
-	bool is_roundtrip_{false}; // признак кольцевого маршрута
+	std::vector<const Stop*> stops; 
+	bool is_roundtrip{false}; // признак кольцевого маршрута
+};
+
+struct BusInfo {
+	std::string name; // название маршрута
+	size_t stop_count; // количество остановок на маршруте
+	size_t unique_stop_count; // количество уникальных остановок на маршруте
+	double route_length; // длина маршрута
+};
+
+struct StopInfo {
+	std::string name; // название остановки
+	std::set<std::string_view> buses; // множество названий маршрутов, проходящих через эту остановку
 };
 
 
 class TransportCatalogue {
 	public:
-	// Добавляет структуру Stop в базу
-	void AddStop( Stop stop);
+	// Добавляет структуру Stop в базу, принимает объект Stop по rvalue-ссылке, 
+	// что позволяет переместить его в контейнер stops_ без лишнего копирования.
+	void AddStop(Stop&& stop);
 
-	// Добавляет структуру Bus в базу
-	void AddBus(Bus bus);
+	// Добавляет структуру Bus в базу, принимает объект Bus по rvalue-ссылке, 
+	// что позволяет переместить его в контейнер buses_ без лишнего копирования.
+	// Также при добавлении маршрута обновляет хеш-таблицу stop_to_buses_, 
+	// которая хранит информацию о том, какие маршруты проходят через каждую остановку.
+	void AddBus(Bus&& bus);
 
 	// Ищет остановку по имени, возвращает указатель на остановку или nullptr, если остановка не найдена
-	const Stop* FindStop(std::string name) const;
+	const Stop* FindStop(const std::string& name) const;
 
 	// Ищет маршрут по имени, возвращает указатель на маршрут или nullptr, если маршрут не найден
-	const Bus* FindBus(std::string name) const;
+	const Bus* FindBus(const std::string& name) const;
 
 	// Получает множество указателей на маршруты, которые проходят через остановку с данным именем
-	std::unordered_set<const Bus*> GetBusesByStop(std::string stop_name) const;
+	std::unordered_set<const Bus*> GetBusesByStop(const std::string& stop_name) const;
 
 	// Получает информацию о маршруте
-	std::string GetBusInfo(std::string name) const;
+	BusInfo GetBusInfo(const std::string& name) const;
 
 	// Получает информацию об остановке
-	std::string GetStopInfo(std::string name) const;
+	StopInfo GetStopInfo(const std::string& name) const;
 
 
 
