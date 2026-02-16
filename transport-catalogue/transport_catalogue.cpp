@@ -50,16 +50,18 @@ const tc::Bus* tc::TransportCatalogue::FindBus(std::string_view name) const {
                     // маршрут не найден
 }
 
-// Получает информацию о маршруте, setprecision(6) для 6 значащих цифр
+// Получает информацию о маршруте
 tc::BusInfo tc::TransportCatalogue::GetBusInfo(const std::string_view name) const {
     const tc::Bus* bus = FindBus(name);
     if (!bus) {
-        return {nullptr, 0, 0, 0.0}; // Если маршрут не найден, возвращаем структуру BusInfo с нулевыми значениями для, указателя количества
-                         // остановок, уникальных остановок и длины маршрута
+        return {nullptr, 0, 0, 0.0, 0.0}; // Если маршрут не найден, возвращаем структуру BusInfo с нулевыми значениями для, указателя количества
+                         // остановок, уникальных остановок, длины маршрута и извилистости
     }
 
     std::unordered_set<std::string_view> unique_stops;
-    double route_length = 0.0;
+    double route_length_fact = 0.0;
+    double route_length_geo = 0.0;
+
 
     // Проходим по всем остановкам маршрута и добавляем их названия в множество unique_stops для подсчёта количества
     // уникальных остановок.
@@ -71,13 +73,24 @@ tc::BusInfo tc::TransportCatalogue::GetBusInfo(const std::string_view name) cons
             // Если указатель на остановку не равен nullptr и это не первая остановка маршрута, то вычисляем расстояние
             // от предыдущей остановки до текущей остановки и добавляем это расстояние к общей длине маршрута
             // route_length
-            if (i > 0 && bus->stops[i - 1]) { 
-                route_length += geo::ComputeDistance(bus->stops[i - 1]->coordinates, stop->coordinates);
+            if (i > 0 && bus->stops[i - 1]) {
+                // Получаем расстояние от предыдущей остановки до текущей остановки с помощью метода GetDistance
+                // и добавляем его к общей длине маршрута route_length. Если расстояние не найдено, то добавляем 0.0
+                route_length_fact += GetDistance(bus->stops[i - 1], stop).value_or(0.0);
+                // Вычисляем географическое расстояние от предыдущей остановки до текущей остановки с помощью функции ComputeDistance 
+                // из модуля geo и добавляем его к общей географической длине маршрута route_length_geo
+                route_length_geo += geo::ComputeDistance(bus->stops[i - 1]->coordinates, stop->coordinates); 
             }
         }
     }
 
-    return {bus, bus->stops.size(), unique_stops.size(), route_length};
+    // Новый формат ответа на запрос информации об автобусе: Bus X: R stops on route, U unique stops, L route length, C curvature
+    // C curvature - это извилистость, то есть отношение фактической длины маршрута к географическому расстоянию. 
+    // Фактическая длина маршрута — это L. Географическое расстояние — это длина маршрута, 
+    // которая вычислялась в предыдущих заданиях. Таким образом, C — вещественное число, как правило, большее единицы. 
+    double curvature = route_length_fact / route_length_geo; // Вычисляем извилистость маршрута как отношение фактической длины маршрута к географическому расстоянию
+
+    return {bus, bus->stops.size(), unique_stops.size(), route_length_fact, curvature}; 
 }
 
 // Получает множество указателей на маршруты, которые проходят через остановку с данным именем
@@ -112,4 +125,23 @@ tc::StopInfo tc::TransportCatalogue::GetStopInfo(const std::string_view name) co
     }
 
     return {stop, bus_names}; // Возвращаем структуру StopInfo с названием остановки и множеством названий маршрутов, которые проходят через эту остановку
+}
+
+// Устанавливает расстояние от остановки from до остановки to в хеш-таблице stop_distances_
+void tc::TransportCatalogue::SetDistance(const Stop* from, const Stop* to, double distance) {
+    stop_distances_[{from, to}] = distance;
+}
+
+// Получает расстояние от остановки from до остановки to из хеш-таблицы stop_distances_.
+// Если расстояние от from до to не найдено, то ищет расстояние от to   до from и возвращает его, если оно найдено. Если расстояние не найдено в обоих направлениях, то возвращает std::nullopt.
+std::optional<double> tc::TransportCatalogue::GetDistance(const Stop* from, const Stop* to) const {
+    auto it = stop_distances_.find({from, to});
+    if (it != stop_distances_.end()) {
+        return it->second; // Если расстояние от from до to найдено, возвращаем его значение
+    }
+    it = stop_distances_.find({to, from});
+    if (it != stop_distances_.end()) {
+        return it->second; // Если расстояние от to до from найдено, возвращаем его значение
+    }
+    return std::nullopt; // Если расстояние не найдено в обоих направлениях, возвращаем std::nullopt
 }
