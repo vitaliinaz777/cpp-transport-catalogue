@@ -27,11 +27,14 @@ void tc::stat_reader::ParseAndPrintStat(const TransportCatalogue& transport_cata
         if (bus_info.stop_count == 0) { // Если количество остановок на маршруте равно нулю, значит маршрут не найден
             output << "Bus " << name << ": not found" << std::endl; // Выводим сообщение о том, что маршрут не найден
         } 
-        else { // Если маршрут найден, выводим информацию о маршруте в формате: "Bus {name}: {stop_count} stops on route, {unique_stop_count} unique stops, {route_length} route length"
+        else {  // Если маршрут найден, выводим информацию о маршруте в формате: 
+                // "Bus {name}: {stop_count} stops on route, {unique_stop_count} unique stops, {route_length} route length, {curvature} curvature"
             output << "Bus " << name << ": "
                    << bus_info.stop_count << " stops on route, "
                    << bus_info.unique_stop_count << " unique stops, "
-                   << std::setprecision(6) << bus_info.route_length << " route length" << std::endl;
+                   << std::setprecision(6) << bus_info.route_length << " route length, "
+                   << std::setprecision(6) << bus_info.curvature << " curvature"
+                   << std::endl;
         }
     } else if (command == "Stop") {
         // Получаем информацию об остановке и выводим её в поток output
