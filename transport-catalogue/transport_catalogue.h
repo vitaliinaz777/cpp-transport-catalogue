@@ -15,6 +15,20 @@
 
 namespace tc {
 
+struct Stop; // Forward declaration
+namespace detail {
+// Хешер для пары указателей на остановки, который используется в хеш-таблице stop_distances_ для хранения расстояний между остановками
+// Он объединяет хеши двух указателей, используя XOR и сдвиг, чтобы получить уникальный хеш для каждой пары остановок
+struct PairHasher
+{
+	std::size_t operator()(const std::pair<const tc::Stop*, const tc::Stop*>& p) const {
+		auto h1 = std::hash<const tc::Stop*>()(p.first);
+		auto h2 = std::hash<const tc::Stop*>()(p.second);
+		return h1 ^ (h2 << 1);
+	}
+};
+} // namespace detail
+
 struct Stop {
 	std::string name;
 	geo::Coordinates coordinates;
@@ -37,6 +51,7 @@ struct BusInfo {
 	size_t stop_count; // количество остановок на маршруте
 	size_t unique_stop_count; // количество уникальных остановок на маршруте
 	double route_length; // длина маршрута
+	double curvature; // извилистость маршрута, то есть отношение фактической длины маршрута к географическому расстоянию
 };
 
 struct StopInfo {
@@ -47,12 +62,14 @@ struct StopInfo {
 
 class TransportCatalogue {
 public:
-	// Добавляет структуру Stop в базу, принимает объект Stop по rvalue-ссылке, 
-	// что позволяет переместить его в контейнер stops_ без лишнего копирования.
+	// Добавляет структуру Stop в базу, принимает объект Stop по константной ссылке, 
+	// что позволяет избежать лишнего копирования при добавлении остановки в контейнер stops_.
+	// Также при добавлении остановки обновляет хеш-таблицу stopname_to_stop_, 
+	// которая хранит информацию о том, какие остановки есть в базе данных и позволяет быстро находить их по имени.
 	void AddStop(const Stop& stop);
 
-	// Добавляет структуру Bus в базу, принимает объект Bus по rvalue-ссылке, 
-	// что позволяет переместить его в контейнер buses_ без лишнего копирования.
+	// Добавляет структуру Bus в базу, принимает объект Bus по константной ссылке, 
+	// что позволяет избежать лишнего копирования при добавлении маршрута в контейнер buses_.
 	// Также при добавлении маршрута обновляет хеш-таблицу stop_to_buses_, 
 	// которая хранит информацию о том, какие маршруты проходят через каждую остановку.
 	void AddBus(const Bus& bus);
@@ -71,6 +88,13 @@ public:
 
 	// Получает информацию об остановке
 	StopInfo GetStopInfo(const std::string_view name) const;
+
+	// Устанавливает расстояние от остановки from до остановки to в хеш-таблице stop_distances_
+	void SetDistance(const Stop* from, const Stop* to, double distance);
+
+	// Получает расстояние от остановки from до остановки to из хеш-таблицы stop_distances_.
+	// Если расстояние от from до to не найдено, то ищет расстояние от to до from и возвращает его, если оно найдено. Если расстояние не найдено в обоих направлениях, то возвращает std::nullopt.
+	std::optional<double> GetDistance(const Stop* from, const Stop* to) const;
 
 private:
 	// Все остановки хранятся в deque, чтобы указатели на них не инвалидировались 
@@ -110,6 +134,10 @@ private:
 	// Значение - множество указателей на маршруты (структура Bus) в deque<Bus> buses_,
 	// которые проходят через эту остановку.
 	std::unordered_map<const Stop*, std::unordered_set<const Bus*>> stop_to_buses_;
+
+	// Хеш-таблица для хранения расстояний между остановками. 
+	// Ключ - пара указателей на остановки, значение - расстояние между ними.
+	std::unordered_map<std::pair<const Stop*, const Stop*>, double, detail::PairHasher> stop_distances_; 
 };
 
 } // namespace transport_catalogue
