@@ -126,6 +126,11 @@ void tc::input_reader::InputReader::ParseLine(std::string_view line) {
 // Наполняет данными транспортный справочник, используя команды из commands_
 void tc::input_reader::InputReader::ApplyCommands([[maybe_unused]] tc::TransportCatalogue& catalogue) const {
     // Сначала обрабатываем все команды Stop, чтобы добавить все остановки в транспортный справочник
+    // Это необходимо, чтобы при обработке команд Bus все остановки уже были добавлены в транспортный справочник 
+    // и можно было найти их указатели по названию для заполнения вектора stops_ маршрута
+    // Проходим в два прохода по командам Stop, чтобы сначала добавить все остановки с координатами, а затем добавить расстояния до соседних остановок, которые могут быть определены позже в командах Stop
+    
+    // Первый проход по командам Stop для добавления остановок с координатами
     for(const auto& command : commands_) {
         if (command.command == "Stop") {
             // Парсим параметры команды Stop
@@ -148,6 +153,36 @@ void tc::input_reader::InputReader::ApplyCommands([[maybe_unused]] tc::Transport
             catalogue.AddStop(std::move(stop)); // Добавляем остановку в транспортный справочник
         }
     }
+
+    // Второй проход по командам Stop для добавления расстояний до соседних остановок
+    for(const auto& command : commands_) {
+        if (command.command == "Stop") {
+            // Парсим параметры команды Stop для получения расстояний до соседних остановок
+            auto desc_view = std::string_view(command.description);
+            auto distances_str = detail::Trim(desc_view.substr(desc_view.find(',') + 1)); // Получаем строку с расстояниями до соседних остановок и удаляем пробелы
+
+            // Разбиваем строку с расстояниями на отдельные части вида "3900m to Marushkino"
+            auto distance_parts = detail::Split(distances_str, ',');
+            for (const auto& part : distance_parts) {
+                auto to_pos = part.find("to"); // Находим позицию слова "to", которое отделяет расстояние от названия соседней остановки
+                if (to_pos == part.npos) {
+                    continue; // Если слова "to" нет, то часть строки некорректна и пропускаем её
+                }
+
+                auto distance_str = detail::Trim(part.substr(0, to_pos)); // Получаем строку с расстоянием и удаляем пробелы
+                auto stop_name_str = detail::Trim(part.substr(to_pos + 2)); // Получаем строку с названием соседней остановки и удаляем пробелы
+
+                double distance = std::stod(std::string(distance_str.substr(0, distance_str.size() - 1))); // Преобразуем строку с расстоянием в число, удаляя последний символ 'm'
+                const Stop* from_stop = catalogue.FindStop(command.id); // Находим указатель на текущую остановку по её названию
+                const Stop* to_stop = catalogue.FindStop(std::string(stop_name_str)); // Находим указатель на соседнюю остановку по её названию
+
+                if (from_stop && to_stop) { // Если обе остановки найдены, то добавляем расстояние между ними в транспортный справочник
+                    catalogue.SetDistance(from_stop, to_stop, distance); // Устанавливаем расстояние от from_stop до to_stop
+                }
+            }
+        }
+    }
+
     // Затем обрабатываем все команды Bus, чтобы добавить все маршруты в транспортный справочник
     for (const auto &command : commands_){
         if (command.command == "Bus"){
