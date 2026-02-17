@@ -15,20 +15,6 @@
 
 namespace tc {
 
-struct Stop; // Forward declaration
-namespace detail {
-// Хешер для пары указателей на остановки, который используется в хеш-таблице stop_distances_ для хранения расстояний между остановками
-// Он объединяет хеши двух указателей, используя XOR и сдвиг, чтобы получить уникальный хеш для каждой пары остановок
-struct PairHasher
-{
-	std::size_t operator()(const std::pair<const tc::Stop*, const tc::Stop*>& p) const {
-		auto h1 = std::hash<const tc::Stop*>()(p.first);
-		auto h2 = std::hash<const tc::Stop*>()(p.second);
-		return h1 ^ (h2 << 1);
-	}
-};
-} // namespace detail
-
 struct Stop {
 	std::string name;
 	geo::Coordinates coordinates;
@@ -47,18 +33,12 @@ struct Bus
 };
 
 struct BusInfo {
-	const Bus* bus; // указатель на маршрут, для которого запрашивается информация
+	const Bus* bus;
 	size_t stop_count; // количество остановок на маршруте
 	size_t unique_stop_count; // количество уникальных остановок на маршруте
 	double route_length; // длина маршрута
 	double curvature; // извилистость маршрута, то есть отношение фактической длины маршрута к географическому расстоянию
 };
-
-struct StopInfo {
-	const Stop* stop; // указатель на остановку, для которой запрашивается информация
-	std::unordered_set<std::string_view> buses; // множество названий маршрутов, проходящих через эту остановку
-};
-
 
 class TransportCatalogue {
 public:
@@ -75,10 +55,10 @@ public:
 	void AddBus(const Bus& bus);
 
 	// Ищет остановку по имени, возвращает указатель на остановку или nullptr, если остановка не найдена
-	const Stop* FindStop(const std::string_view name) const;
+	const Stop* FindStop(std::string_view name) const;
 
 	// Ищет маршрут по имени, возвращает указатель на маршрут или nullptr, если маршрут не найден
-	const Bus* FindBus(const std::string_view name) const;
+	const Bus* FindBus(std::string_view name) const;
 
 	// Получает множество указателей на маршруты, которые проходят через остановку с данным именем
 	std::unordered_set<const Bus*> GetBusesByStop(const std::string_view stop_name) const;
@@ -86,17 +66,25 @@ public:
 	// Получает информацию о маршруте
 	BusInfo GetBusInfo(const std::string_view name) const;
 
-	// Получает информацию об остановке
-	StopInfo GetStopInfo(const std::string_view name) const;
-
 	// Устанавливает расстояние от остановки from до остановки to в хеш-таблице stop_distances_
 	void SetDistance(const Stop* from, const Stop* to, double distance);
 
 	// Получает расстояние от остановки from до остановки to из хеш-таблицы stop_distances_.
 	// Если расстояние от from до to не найдено, то ищет расстояние от to до from и возвращает его, если оно найдено. Если расстояние не найдено в обоих направлениях, то возвращает std::nullopt.
-	std::optional<double> GetDistance(const Stop* from, const Stop* to) const;
+	double GetDistance(const Stop* from, const Stop* to) const;
 
 private:
+	// Хешер для пары указателей на остановки, который используется в хеш-таблице stop_distances_ для хранения расстояний между остановками
+	// Он объединяет хеши двух указателей, используя XOR и сдвиг, чтобы получить уникальный хеш для каждой пары остановок
+	struct PairHasher
+	{
+		std::size_t operator()(const std::pair<const tc::Stop*, const tc::Stop*>& p) const {
+			auto h1 = std::hash<const tc::Stop*>()(p.first);
+			auto h2 = std::hash<const tc::Stop*>()(p.second);
+			return h1 ^ (h2 << 1);
+		}
+	};
+	
 	// Все остановки хранятся в deque, чтобы указатели на них не инвалидировались 
 	// при добавлении новых остановок
 	std::deque<Stop> stops_;
@@ -137,7 +125,7 @@ private:
 
 	// Хеш-таблица для хранения расстояний между остановками. 
 	// Ключ - пара указателей на остановки, значение - расстояние между ними.
-	std::unordered_map<std::pair<const Stop*, const Stop*>, double, detail::PairHasher> stop_distances_; 
+	std::unordered_map<std::pair<const Stop*, const Stop*>, double, PairHasher> stop_distances_; 
 };
 
 } // namespace transport_catalogue
