@@ -33,7 +33,6 @@ struct Bus
 };
 
 struct BusInfo {
-	const Bus* bus;
 	size_t stop_count; // количество остановок на маршруте
 	size_t unique_stop_count; // количество уникальных остановок на маршруте
 	double route_length; // длина маршрута
