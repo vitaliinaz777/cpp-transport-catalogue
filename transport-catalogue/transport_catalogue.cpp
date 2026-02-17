@@ -54,14 +54,12 @@ const tc::Bus* tc::TransportCatalogue::FindBus(std::string_view name) const {
 tc::BusInfo tc::TransportCatalogue::GetBusInfo(const std::string_view name) const {
     const tc::Bus* bus = FindBus(name);
     if (!bus) {
-        return {nullptr, 0, 0, 0.0, 0.0}; // Если маршрут не найден, возвращаем структуру BusInfo с нулевыми значениями для, указателя количества
-                         // остановок, уникальных остановок, длины маршрута и извилистости
+        return {0, 0, 0.0, 0.0}; // Если маршрут не найден, возвращаем BusInfo с нулевыми значениями
     }
 
     std::unordered_set<std::string_view> unique_stops;
     double route_length_fact = 0.0;
     double route_length_geo = 0.0;
-
 
     // Проходим по всем остановкам маршрута и добавляем их названия в множество unique_stops для подсчёта количества
     // уникальных остановок.
@@ -90,7 +88,7 @@ tc::BusInfo tc::TransportCatalogue::GetBusInfo(const std::string_view name) cons
     // которая вычислялась в предыдущих заданиях. Таким образом, C — вещественное число, как правило, большее единицы. 
     double curvature = route_length_fact / route_length_geo; // Вычисляем извилистость маршрута как отношение фактической длины маршрута к географическому расстоянию
 
-    return {bus, bus->stops.size(), unique_stops.size(), route_length_fact, curvature}; 
+    return {bus->stops.size(), unique_stops.size(), route_length_fact, curvature}; 
 }
 
 // Получает множество указателей на маршруты, которые проходят через остановку с данным именем
