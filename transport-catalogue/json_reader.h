@@ -1,0 +1,31 @@
+#pragma once
+/*
+ * Код наполнения транспортного справочника данными из JSON,
+ * а также код обработки запросов к базе и формирование массива ответов в формате JSON
+ */
+
+#include "transport_catalogue.h"
+#include "json.h"
+#include "map_renderer.h"
+
+namespace tc {
+    namespace json_reader {
+        class JsonReader {
+        public:
+            JsonReader() = delete; // Удаляем конструктор по умолчанию, чтобы нельзя было создать объект JsonReader без передачи TransportCatalogue
+            explicit JsonReader(tc::TransportCatalogue& catalogue, tc::renderer::MapRenderer& map_renderer);
+
+            void ReadJson(std::istream& input);
+            void ProcessBaseRequests();
+            void ProcessRenderSettings(); // Обрабатываем настройки визуализации карты, если они есть в JSON
+            void ProcessStatRequests();
+            void PrintJson(std::ostream& output) const;
+        private:
+            json::Document document_; // JSON-документ, который будет хранить данные из входного JSON
+            TransportCatalogue& catalogue_; // Транспортный справочник, который будет хранить данные об остановках и маршрутах
+            json::Document response_doc; // Создаем JSON-документ для хранения массива ответов
+            // Ссылка на класс для визуализации карты маршрутов, который может понадобиться для обработки запросов на визуализацию карты
+            tc::renderer::MapRenderer& map_renderer_;
+        };
+    } // namespace json_reader
+} // namespace tc

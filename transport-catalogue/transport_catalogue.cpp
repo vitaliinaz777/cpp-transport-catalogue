@@ -6,14 +6,14 @@
 
 // using namespace tc;
 
-void tc::TransportCatalogue::AddStop(const Stop& stop) {
+void tc::TransportCatalogue::AddStop(const tc::domain::Stop& stop) {
     stops_.push_back(stop);
     stopname_to_stop_[stops_.back().name] =
         &stops_.back(); // Добавляем в хеш-таблицу stopname_to_stop_ пару ключ-значение, где ключ - это название
                         // остановки, а значение - это указатель на эту остановку в deque<Stop> stops_
 }
 
-void tc::TransportCatalogue::AddBus(const Bus& bus) {
+void tc::TransportCatalogue::AddBus(const tc::domain::Bus& bus) {
     buses_.push_back(bus);
     busname_to_bus_[buses_.back().name] =
         &buses_.back(); // Добавляем в хеш-таблицу busname_to_bus_ пару ключ-значение, где ключ - это название маршрута,
@@ -28,7 +28,7 @@ void tc::TransportCatalogue::AddBus(const Bus& bus) {
     }
 }
 
-const tc::Stop* tc::TransportCatalogue::FindStop(std::string_view name) const {
+const tc::domain::Stop* tc::TransportCatalogue::FindStop(std::string_view name) const {
     auto it = stopname_to_stop_.find(name);
     if (it != stopname_to_stop_.end())
     { // Если ключ найден в хеш-таблице stopname_to_stop_, то возвращаем указатель на остановку, который соответствует
@@ -39,7 +39,7 @@ const tc::Stop* tc::TransportCatalogue::FindStop(std::string_view name) const {
                     // остановка не найдена
 }
 
-const tc::Bus* tc::TransportCatalogue::FindBus(std::string_view name) const {
+const tc::domain::Bus* tc::TransportCatalogue::FindBus(std::string_view name) const {
     auto it = busname_to_bus_.find(name);
     if (it != busname_to_bus_.end())
     { //  Если ключ найден в хеш-таблице busname_to_bus_, то возвращаем указатель на маршрут, который соответствует
@@ -51,8 +51,8 @@ const tc::Bus* tc::TransportCatalogue::FindBus(std::string_view name) const {
 }
 
 // Получает информацию о маршруте
-tc::BusInfo tc::TransportCatalogue::GetBusInfo(const std::string_view name) const {
-    const tc::Bus* bus = FindBus(name);
+tc::domain::BusInfo tc::TransportCatalogue::GetBusInfo(const std::string_view name) const {
+    const tc::domain::Bus* bus = FindBus(name);
     if (!bus) {
         return {0, 0, 0.0, 0.0}; // Если маршрут не найден, возвращаем BusInfo с нулевыми значениями
     }
@@ -64,7 +64,7 @@ tc::BusInfo tc::TransportCatalogue::GetBusInfo(const std::string_view name) cons
     // Проходим по всем остановкам маршрута и добавляем их названия в множество unique_stops для подсчёта количества
     // уникальных остановок.
     for (size_t i = 0; i < bus->stops.size(); ++i) {
-        const Stop *stop = bus->stops[i]; // Получаем указатель на остановку по индексу i в векторе stops_ маршрута
+        const tc::domain::Stop *stop = bus->stops[i]; // Получаем указатель на остановку по индексу i в векторе stops_ маршрута
         // Если указатель на остановку не равен nullptr, то добавляем название этой остановки в множество unique_stops
         if (stop){ 
             unique_stops.insert(stop->name);
@@ -92,8 +92,8 @@ tc::BusInfo tc::TransportCatalogue::GetBusInfo(const std::string_view name) cons
 }
 
 // Получает множество указателей на маршруты, которые проходят через остановку с данным именем
-std::unordered_set<const tc::Bus*> tc::TransportCatalogue::GetBusesByStop(const std::string_view stop_name) const {
-    const Stop* stop = FindStop(stop_name);
+std::unordered_set<const tc::domain::Bus*> tc::TransportCatalogue::GetBusesByStop(const std::string_view stop_name) const {
+    const tc::domain::Stop* stop = FindStop(stop_name);
     if (!stop) {
         return {};
     }
@@ -105,7 +105,7 @@ std::unordered_set<const tc::Bus*> tc::TransportCatalogue::GetBusesByStop(const 
 }
 
 // Устанавливает расстояние от остановки from до остановки to в хеш-таблице stop_distances_
-void tc::TransportCatalogue::SetDistance(const Stop* from, const Stop* to, double distance) {
+void tc::TransportCatalogue::SetDistance(const tc::domain::Stop* from, const tc::domain::Stop* to, double distance) {
     if (from == nullptr || to == nullptr) {
         return; 
     }
@@ -115,7 +115,7 @@ void tc::TransportCatalogue::SetDistance(const Stop* from, const Stop* to, doubl
 // Получает расстояние от остановки from до остановки to из хеш-таблицы stop_distances_.
 // Если расстояние от from до to не найдено, то ищет расстояние от to до from и возвращает его, 
 // если оно найдено. Если расстояние не найдено в обоих направлениях, то возвращает 0.0
-double tc::TransportCatalogue::GetDistance(const Stop* from, const Stop* to) const {
+double tc::TransportCatalogue::GetDistance(const tc::domain::Stop* from, const tc::domain::Stop* to) const {
     auto it = stop_distances_.find({from, to});
     if (it != stop_distances_.end()) {
         return it->second; // Если расстояние от from до to найдено, возвращаем его значение
