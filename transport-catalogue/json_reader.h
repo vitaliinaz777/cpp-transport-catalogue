@@ -27,5 +27,7 @@ namespace tc {
             // Ссылка на класс для визуализации карты маршрутов, который может понадобиться для обработки запросов на визуализацию карты
             tc::renderer::MapRenderer& map_renderer_;
         };
+        svg::Rgb makeRGB(const json::Array& color_array);
+        svg::Rgba makeRGBA(const json::Array& color_array);
     } // namespace json_reader
 } // namespace tc

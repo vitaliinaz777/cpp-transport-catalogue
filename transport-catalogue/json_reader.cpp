@@ -138,18 +138,9 @@ namespace tc {
                 } else if(render_settings_Dict.at("underlayer_color").IsArray()) {
                     const auto& color_array = render_settings_Dict.at("underlayer_color").AsArray();
                     if(color_array.size() == 3) {
-                        render_settings_struct.underlayer_color = svg::Rgb{
-                            static_cast<uint8_t>(color_array[0].AsInt()),
-                            static_cast<uint8_t>(color_array[1].AsInt()),
-                            static_cast<uint8_t>(color_array[2].AsInt())
-                        };
+                        render_settings_struct.underlayer_color = makeRGB(color_array);
                     } else if(color_array.size() == 4) {
-                        render_settings_struct.underlayer_color = svg::Rgba{
-                            static_cast<uint8_t>(color_array[0].AsInt()),
-                            static_cast<uint8_t>(color_array[1].AsInt()),
-                            static_cast<uint8_t>(color_array[2].AsInt()),
-                            color_array[3].AsDouble()
-                        };
+                        render_settings_struct.underlayer_color = makeRGBA(color_array);
                     }
                 }
 
@@ -161,18 +152,9 @@ namespace tc {
                     } else if(color.IsArray()) {
                         const auto& color_array = color.AsArray();
                         if(color_array.size() == 3) {
-                            render_settings_struct.color_palette.push_back(svg::Rgb{
-                                static_cast<uint8_t>(color_array[0].AsInt()),
-                                static_cast<uint8_t>(color_array[1].AsInt()),
-                                static_cast<uint8_t>(color_array[2].AsInt())
-                            });
+                            render_settings_struct.color_palette.push_back(makeRGB(color_array));
                         } else if(color_array.size() == 4) {
-                            render_settings_struct.color_palette.push_back(svg::Rgba{
-                                static_cast<uint8_t>(color_array[0].AsInt()),
-                                static_cast<uint8_t>(color_array[1].AsInt()),
-                                static_cast<uint8_t>(color_array[2].AsInt()),
-                                color_array[3].AsDouble()
-                            });
+                            render_settings_struct.color_palette.push_back(makeRGBA(color_array));
                         }
                     }
                 }
@@ -269,6 +251,30 @@ namespace tc {
         // Здесь будет код для вывода ответов в виде JSON в выходной поток
         void JsonReader::PrintJson(std::ostream & output) const {
             json::Print(response_doc, output); // Выводим JSON-документ в указанный выходной поток
+        }
+
+        svg::Rgb makeRGB(const json::Array& color_array) {
+            // если массив имеет 3 элемента, то это RGB-цвет
+            if (color_array.size() == 3) {
+                return svg::Rgb{
+                    static_cast<uint8_t>(color_array[0].AsInt()),
+                    static_cast<uint8_t>(color_array[1].AsInt()),
+                    static_cast<uint8_t>(color_array[2].AsInt())
+                };
+            }
+        }
+
+        svg::Rgba makeRGBA(const json::Array& color_array) {
+            // если массив имеет 4 элемента, то это RGBA-цвет
+            if(color_array.size() != 4 || !color_array[3].IsDouble()) {
+                throw std::invalid_argument("Invalid RGBA color array");
+            }
+            return svg::Rgba{
+                static_cast<uint8_t>(color_array[0].AsInt()),
+                static_cast<uint8_t>(color_array[1].AsInt()),
+                static_cast<uint8_t>(color_array[2].AsInt()),
+                color_array[3].AsDouble()
+            };
         }
     } // namespace json_reader
 } // namespace tc
