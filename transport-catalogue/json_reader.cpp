@@ -255,13 +255,14 @@ namespace tc {
 
         svg::Rgb makeRGB(const json::Array& color_array) {
             // если массив имеет 3 элемента, то это RGB-цвет
-            if (color_array.size() == 3) {
-                return svg::Rgb{
-                    static_cast<uint8_t>(color_array[0].AsInt()),
-                    static_cast<uint8_t>(color_array[1].AsInt()),
-                    static_cast<uint8_t>(color_array[2].AsInt())
-                };
+            if (color_array.size() != 3) {
+                throw std::invalid_argument("Invalid RGB color array");
             }
+            return svg::Rgb{
+                static_cast<uint8_t>(color_array[0].AsInt()),
+                static_cast<uint8_t>(color_array[1].AsInt()),
+                static_cast<uint8_t>(color_array[2].AsInt())
+            };
         }
 
         svg::Rgba makeRGBA(const json::Array& color_array) {
