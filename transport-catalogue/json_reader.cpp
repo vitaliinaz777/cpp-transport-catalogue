@@ -179,8 +179,6 @@ namespace tc {
 
                 map_renderer_.SetRenderSettings(render_settings_struct); 
             }
-
-
         }
 
         // В выходном JSON-массиве на каждый запрос stat_requests должен быть ответ в виде словаря с обязательным ключом request_id. 
