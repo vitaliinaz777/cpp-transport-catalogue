@@ -21,13 +21,14 @@ namespace tc {
             void ProcessStatRequests();
             void PrintJson(std::ostream& output) const;
         private:
+            svg::Rgb makeRGB(const json::Array& color_array);
+            svg::Rgba makeRGBA(const json::Array& color_array);
+
             json::Document document_; // JSON-документ, который будет хранить данные из входного JSON
             TransportCatalogue& catalogue_; // Транспортный справочник, который будет хранить данные об остановках и маршрутах
             json::Document response_doc; // Создаем JSON-документ для хранения массива ответов
             // Ссылка на класс для визуализации карты маршрутов, который может понадобиться для обработки запросов на визуализацию карты
             tc::renderer::MapRenderer& map_renderer_;
         };
-        svg::Rgb makeRGB(const json::Array& color_array);
-        svg::Rgba makeRGBA(const json::Array& color_array);
     } // namespace json_reader
 } // namespace tc

@@ -253,7 +253,7 @@ namespace tc {
             json::Print(response_doc, output); // Выводим JSON-документ в указанный выходной поток
         }
 
-        svg::Rgb makeRGB(const json::Array& color_array) {
+        svg::Rgb JsonReader::makeRGB(const json::Array& color_array) {
             // если массив имеет 3 элемента, то это RGB-цвет
             if (color_array.size() != 3) {
                 throw std::invalid_argument("Invalid RGB color array");
@@ -265,7 +265,7 @@ namespace tc {
             };
         }
 
-        svg::Rgba makeRGBA(const json::Array& color_array) {
+        svg::Rgba JsonReader::makeRGBA(const json::Array& color_array) {
             // если массив имеет 4 элемента, то это RGBA-цвет
             if(color_array.size() != 4 || !color_array[3].IsDouble()) {
                 throw std::invalid_argument("Invalid RGBA color array");
