@@ -5,7 +5,7 @@
 #include "json_reader.h"
 #include <algorithm>
 #include <iterator>
-#include <sstream> // Add this at the top of the file to fix E0070
+#include <sstream>
 
 namespace tc {
     namespace json_reader {
@@ -18,9 +18,6 @@ namespace tc {
             //json::Print(document_, std::cerr); // Выводим JSON-документ в стандартный поток ошибок для проверки корректности загрузки
         }
 
-        // Здесь будет код для обработки запросов на создание базы данных и заполнения транспортного справочника
-        // Массив base_requests содержит информацию об автобусных маршрутах и остановках в произвольном порядке. 
-        // Обработайте его в два прохода: сначала описания остановок, а затем — описания маршрутов.
         // Наполняет данными транспортный справочник, используя запросы из массива base_requests в JSON-документе document_ 
         void JsonReader::ProcessBaseRequests() {
             // Первый проход по командам Stop для добавления остановок с координатами    
@@ -163,9 +160,6 @@ namespace tc {
             }
         }
 
-        // В выходном JSON-массиве на каждый запрос stat_requests должен быть ответ в виде словаря с обязательным ключом request_id. 
-        // Значение ключа должно быть равно id соответствующего запроса. В словаре возможны и другие ключи, специфичные для конкретного типа ответа.
-        // Порядок следования ответов на запросы в выходном массиве должен совпадать с порядком запросов в массиве stat_requests.
         void JsonReader::ProcessStatRequests() {          
             std::vector<json::Node> responses; // массив ответов в JSON-документе
             for (const auto& request : document_.GetRoot().AsMap().at("stat_requests").AsArray()) {
@@ -248,9 +242,8 @@ namespace tc {
             response_doc = json::Document{responses};
         }
              
-        // Здесь будет код для вывода ответов в виде JSON в выходной поток
         void JsonReader::PrintJson(std::ostream & output) const {
-            json::Print(response_doc, output); // Выводим JSON-документ в указанный выходной поток
+            json::Print(response_doc, output);
         }
 
         svg::Rgb JsonReader::makeRGB(const json::Array& color_array) {
