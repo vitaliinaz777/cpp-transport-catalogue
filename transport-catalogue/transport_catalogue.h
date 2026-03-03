@@ -37,7 +37,7 @@ public:
 	const tc::domain::Bus* FindBus(std::string_view name) const;
 
 	// Получает множество указателей на маршруты, которые проходят через остановку с данным именем
-	std::unordered_set<const tc::domain::Bus*> GetBusesByStop(const std::string_view stop_name) const;
+	const std::unordered_set<const tc::domain::Bus*>& GetBusesByStop(const std::string_view stop_name) const;
 
 	// Получает информацию о маршруте
 	tc::domain::BusInfo GetBusInfo(const std::string_view name) const;

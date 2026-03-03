@@ -92,16 +92,20 @@ tc::domain::BusInfo tc::TransportCatalogue::GetBusInfo(const std::string_view na
 }
 
 // Получает множество указателей на маршруты, которые проходят через остановку с данным именем
-std::unordered_set<const tc::domain::Bus*> tc::TransportCatalogue::GetBusesByStop(const std::string_view stop_name) const {
+const std::unordered_set<const tc::domain::Bus*>& tc::TransportCatalogue::GetBusesByStop(std::string_view stop_name) const {
+    // Статическая константная переменная для хранения пустого множества указателей на маршруты, 
+    // которая возвращается, если остановка не найдена или через неё не проходит ни один маршрут
+    static const std::unordered_set<const tc::domain::Bus*> empty_set; 
+   
     const tc::domain::Stop* stop = FindStop(stop_name);
     if (!stop) {
-        return {};
+        return empty_set;
     }
     auto it = stop_to_buses_.find(stop);
     if (it != stop_to_buses_.end()) {
         return it->second;
     }
-    return {};
+    return empty_set;
 }
 
 // Устанавливает расстояние от остановки from до остановки to в хеш-таблице stop_distances_
