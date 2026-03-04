@@ -58,7 +58,7 @@ namespace tc {
                 }
             }
 
-            // Затем обрабатываем все команды Bus, чтобы добавить все маршруты в транспортный справочник
+            // Затем обрабатываем все команды Bus, чтобы добавить все маршруты в транспортный справочник.
             for (const auto& request : document_.GetRoot().AsMap().at("base_requests").AsArray()) {
                 const auto& type = request.AsMap().at("type").AsString();
                 if (type == "Bus") {
@@ -168,8 +168,12 @@ namespace tc {
             }
         }
 
+        // Обрабатываем запросы на получение информации об остановке, маршруте и визуализацию карты.
+        // Для этого используем json::Builder для формирования каждого ответа на запрос и добавляем
+        // эти ответы в массив responses, который затем сохраняем в response_doc
         void JsonReader::ProcessStatRequests() {
-            std::vector<json::Node> responses; // массив ответов в JSON-документе
+            json::Builder builder; // Используем json::Builder для формирования массива ответов
+            builder.StartArray();
             for (const auto& request : document_.GetRoot().AsMap().at("stat_requests").AsArray()) {
                 const auto& type = request.AsMap().at("type").AsString();
                 int request_id = request.AsMap().at("id").AsInt();
@@ -178,14 +182,10 @@ namespace tc {
                 if (type == "Stop") {
                     const auto& stop_name = request.AsMap().at("name").AsString();
                     if (catalogue_.FindStop(stop_name) == nullptr) {
-                        responses.push_back(
-                            json::Builder{}
-                            .StartDict()
+                        builder.StartDict()
                             .Key("request_id").Value(request_id)
                             .Key("error_message").Value(std::string("not found"))
-                            .EndDict()
-                            .Build()
-                        );
+                            .EndDict();
                     }
                     else {
                         auto buses = catalogue_.GetBusesByStop(stop_name);
@@ -196,18 +196,14 @@ namespace tc {
                         }
                         std::sort(sorted_bus_names.begin(), sorted_bus_names.end());
 
-                        json::Builder builder;
                         builder.StartDict()
                             .Key("request_id").Value(request_id)
                             .Key("buses").StartArray();
                         for (const auto& name : sorted_bus_names) {
                             builder.Value(name);
                         }
-                        responses.push_back(
-                            builder.EndArray()
-                            .EndDict()
-                            .Build()
-                        );
+                        builder.EndArray()
+                            .EndDict();
                     }
                 }
                 // Здесь будет код для обработки запросов на получение информации о маршруте и формирование ответа в виде JSON
@@ -215,27 +211,19 @@ namespace tc {
                     const auto& bus_name = request.AsMap().at("name").AsString();
                     tc::domain::BusInfo bus_info = catalogue_.GetBusInfo(bus_name);
                     if (bus_info.stop_count == 0) {
-                        responses.push_back(
-                            json::Builder{}
-                            .StartDict()
+                        builder.StartDict()
                             .Key("request_id").Value(request_id)
                             .Key("error_message").Value(std::string("not found"))
-                            .EndDict()
-                            .Build()
-                        );
+                            .EndDict();
                     }
                     else {
-                        responses.push_back(
-                            json::Builder{}
-                            .StartDict()
+                        builder.StartDict()
                             .Key("request_id").Value(request_id)
                             .Key("stop_count").Value(static_cast<int>(bus_info.stop_count))
                             .Key("unique_stop_count").Value(static_cast<int>(bus_info.unique_stop_count))
                             .Key("route_length").Value(bus_info.route_length)
                             .Key("curvature").Value(bus_info.curvature)
-                            .EndDict()
-                            .Build()
-                        );
+                            .EndDict();
                     }
                 }
                 // Здесь будет код для обработки запросов на визуализацию карты и формирование ответа в виде JSON
@@ -250,17 +238,13 @@ namespace tc {
 
                     std::string svg_string = svg_output.str();
 
-                    responses.push_back(
-                        json::Builder{}
-                        .StartDict()
+                    builder.StartDict()
                         .Key("request_id").Value(request_id)
                         .Key("map").Value(svg_string)
-                        .EndDict()
-                        .Build()
-                    );
+                        .EndDict();
                 }
             }
-            response_doc = json::Document{ responses };
+            response_doc = json::Document{ builder.EndArray().Build() };
         }
 
         void JsonReader::PrintJson(std::ostream& output) const {
