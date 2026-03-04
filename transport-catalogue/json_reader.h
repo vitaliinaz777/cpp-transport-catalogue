@@ -7,6 +7,7 @@
 #include "transport_catalogue.h"
 #include "json.h"
 #include "map_renderer.h"
+#include "json_builder.h"
 
 namespace tc {
     namespace json_reader {

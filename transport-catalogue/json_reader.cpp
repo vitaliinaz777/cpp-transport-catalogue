@@ -2,6 +2,7 @@
  * Код наполнения транспортного справочника данными из JSON,
  * а также код обработки запросов к базе и формирование массива ответов в формате JSON
 */
+
 #include "json_reader.h"
 #include <algorithm>
 #include <iterator>
@@ -21,7 +22,7 @@ namespace tc {
         // Наполняет данными транспортный справочник, используя запросы из массива base_requests в JSON-документе document_ 
         void JsonReader::ProcessBaseRequests() {
             // Первый проход по командам Stop для добавления остановок с координатами    
-            for(const auto& request : document_.GetRoot().AsMap().at("base_requests").AsArray()) {
+            for (const auto& request : document_.GetRoot().AsMap().at("base_requests").AsArray()) {
                 const auto& type = request.AsMap().at("type").AsString();
                 if (type == "Stop") {
                     // Здесь будет код для обработки запросов на создание остановок и добавление их в транспортный справочник
@@ -71,7 +72,7 @@ namespace tc {
 
                     // Заполняем вектор указателей на остановки маршрута
                     // Если маршрут кольцевой, то добавляем остановки в порядке их следования
-                    if (request.AsMap().at("is_roundtrip").AsBool()) { 
+                    if (request.AsMap().at("is_roundtrip").AsBool()) {
                         for (const auto& stop_node : stops_array) {
                             const auto& stop_name = stop_node.AsString();
                             const auto* stop_ptr = catalogue_.FindStop(stop_name);
@@ -82,14 +83,16 @@ namespace tc {
                                 bus.stops.push_back(nullptr); // Если остановка не найдена, добавляем nullptr в вектор stops_ маршрута
                             }
                         }
-                    } else { // Если маршрут не кольцевой, то добавляем остановки в порядке их следования,
-                    // а затем в обратном порядке, исключая последнюю остановку, которая уже была добавлена
+                    }
+                    else { // Если маршрут не кольцевой, то добавляем остановки в порядке их следования,
+                        // а затем в обратном порядке, исключая последнюю остановку, которая уже была добавлена
                         for (const auto& stop_node : stops_array) {
                             const auto& stop_name = stop_node.AsString();
                             const auto* stop_ptr = catalogue_.FindStop(stop_name);
                             if (stop_ptr) {
                                 bus.stops.push_back(stop_ptr);
-                            } else {
+                            }
+                            else {
                                 bus.stops.push_back(nullptr);
                             }
                         }
@@ -98,7 +101,8 @@ namespace tc {
                             const auto* stop_ptr = catalogue_.FindStop(stop_name);
                             if (stop_ptr) {
                                 bus.stops.push_back(stop_ptr);
-                            } else {
+                            }
+                            else {
                                 bus.stops.push_back(nullptr);
                             }
                         }
@@ -109,16 +113,16 @@ namespace tc {
         }
 
         // Обрабатываем настройки визуализации карты, если они есть в JSON
-        void JsonReader::ProcessRenderSettings(){
+        void JsonReader::ProcessRenderSettings() {
             if (document_.GetRoot().AsMap().count("render_settings") > 0) {
                 const auto& render_settings_Dict = document_.GetRoot().AsMap().at("render_settings").AsMap();
                 renderer::RenderSettings render_settings_struct; // Создаем структуру для хранения настроек визуализации карты, которая будет передана в map_renderer
-                
+
                 render_settings_struct.width = render_settings_Dict.at("width").AsDouble();
                 render_settings_struct.height = render_settings_Dict.at("height").AsDouble();
                 render_settings_struct.padding = render_settings_Dict.at("padding").AsDouble();
                 render_settings_struct.stop_radius = render_settings_Dict.at("stop_radius").AsDouble();
-                render_settings_struct.line_width = render_settings_Dict.at("line_width").AsDouble();                
+                render_settings_struct.line_width = render_settings_Dict.at("line_width").AsDouble();
                 render_settings_struct.bus_label_font_size = render_settings_Dict.at("bus_label_font_size").AsInt();
                 render_settings_struct.bus_label_offset = {
                     render_settings_Dict.at("bus_label_offset").AsArray()[0].AsDouble(),
@@ -129,97 +133,113 @@ namespace tc {
                     render_settings_Dict.at("stop_label_offset").AsArray()[0].AsDouble(),
                     render_settings_Dict.at("stop_label_offset").AsArray()[1].AsDouble()
                 };
-                
-                if(render_settings_Dict.at("underlayer_color").IsString()) {
+
+                if (render_settings_Dict.at("underlayer_color").IsString()) {
                     render_settings_struct.underlayer_color = render_settings_Dict.at("underlayer_color").AsString();
-                } else if(render_settings_Dict.at("underlayer_color").IsArray()) {
+                }
+                else if (render_settings_Dict.at("underlayer_color").IsArray()) {
                     const auto& color_array = render_settings_Dict.at("underlayer_color").AsArray();
-                    if(color_array.size() == 3) {
+                    if (color_array.size() == 3) {
                         render_settings_struct.underlayer_color = makeRGB(color_array);
-                    } else if(color_array.size() == 4) {
+                    }
+                    else if (color_array.size() == 4) {
                         render_settings_struct.underlayer_color = makeRGBA(color_array);
                     }
                 }
 
                 render_settings_struct.underlayer_width = render_settings_Dict.at("underlayer_width").AsDouble();
-                
+
                 for (const auto& color : render_settings_Dict.at("color_palette").AsArray()) {
-                    if(color.IsString()) {
+                    if (color.IsString()) {
                         render_settings_struct.color_palette.push_back(color.AsString());
-                    } else if(color.IsArray()) {
+                    }
+                    else if (color.IsArray()) {
                         const auto& color_array = color.AsArray();
-                        if(color_array.size() == 3) {
+                        if (color_array.size() == 3) {
                             render_settings_struct.color_palette.push_back(makeRGB(color_array));
-                        } else if(color_array.size() == 4) {
+                        }
+                        else if (color_array.size() == 4) {
                             render_settings_struct.color_palette.push_back(makeRGBA(color_array));
                         }
                     }
                 }
 
-                map_renderer_.SetRenderSettings(render_settings_struct); 
+                map_renderer_.SetRenderSettings(render_settings_struct);
             }
         }
 
-        void JsonReader::ProcessStatRequests() {          
+        void JsonReader::ProcessStatRequests() {
             std::vector<json::Node> responses; // массив ответов в JSON-документе
             for (const auto& request : document_.GetRoot().AsMap().at("stat_requests").AsArray()) {
                 const auto& type = request.AsMap().at("type").AsString();
                 int request_id = request.AsMap().at("id").AsInt();
-                
+
                 // Здесь будет код для обработки запросов на получение информации об остановке и формирование ответа в виде JSON
-                if (type == "Stop") {                    
-                    json::Dict response;
-                    response["request_id"] = request_id;
+                if (type == "Stop") {
                     const auto& stop_name = request.AsMap().at("name").AsString();
                     if (catalogue_.FindStop(stop_name) == nullptr) {
-                        // add Not found error message to response
-                        std::string error_message = "not found";
-                        response["error_message"] = error_message;
+                        responses.push_back(
+                            json::Builder{}
+                            .StartDict()
+                            .Key("request_id").Value(request_id)
+                            .Key("error_message").Value(std::string("not found"))
+                            .EndDict()
+                            .Build()
+                        );
                     }
                     else {
                         auto buses = catalogue_.GetBusesByStop(stop_name);
-                        if (buses.empty()) {
-                            response["buses"] = json::Array{}; // Пустой массив, если через остановку не проходит ни один маршрут
+                        // Собираем имена маршрутов и сортируем их по алфавиту
+                        std::vector<std::string> sorted_bus_names;
+                        for (const auto& bus : buses) {
+                            sorted_bus_names.push_back(bus->name);
                         }
-                        else {
-                            // Собираем имена маршрутов и сортируем их по алфавиту
-                            std::vector<std::string> sorted_bus_names;
-                            for (const auto& bus : buses) {
-                                sorted_bus_names.push_back(bus->name);
-                            }
-                            std::sort(sorted_bus_names.begin(), sorted_bus_names.end());
+                        std::sort(sorted_bus_names.begin(), sorted_bus_names.end());
 
-                            json::Array bus_names;
-                            for (const auto& name : sorted_bus_names) {
-                                bus_names.push_back(name);
-                            }
-                            response["buses"] = bus_names; // Массив названий маршрутов, проходящих через эту остановку
+                        json::Builder builder;
+                        builder.StartDict()
+                            .Key("request_id").Value(request_id)
+                            .Key("buses").StartArray();
+                        for (const auto& name : sorted_bus_names) {
+                            builder.Value(name);
                         }
+                        responses.push_back(
+                            builder.EndArray()
+                            .EndDict()
+                            .Build()
+                        );
                     }
-                    responses.push_back(response); // Добавляем ответ в массив ответов
                 }
                 // Здесь будет код для обработки запросов на получение информации о маршруте и формирование ответа в виде JSON
-                else if (type == "Bus") {                    
-                    json::Dict response;
-                    response["request_id"] = request_id;
+                else if (type == "Bus") {
                     const auto& bus_name = request.AsMap().at("name").AsString();
                     tc::domain::BusInfo bus_info = catalogue_.GetBusInfo(bus_name);
                     if (bus_info.stop_count == 0) {
-                        std::string error_message = "not found";
-                        response["error_message"] = error_message;
+                        responses.push_back(
+                            json::Builder{}
+                            .StartDict()
+                            .Key("request_id").Value(request_id)
+                            .Key("error_message").Value(std::string("not found"))
+                            .EndDict()
+                            .Build()
+                        );
                     }
                     else {
-                        response["stop_count"] = static_cast<int>(bus_info.stop_count);
-                        response["unique_stop_count"] = static_cast<int>(bus_info.unique_stop_count);
-                        response["route_length"] = bus_info.route_length;
-                        response["curvature"] = bus_info.curvature;
+                        responses.push_back(
+                            json::Builder{}
+                            .StartDict()
+                            .Key("request_id").Value(request_id)
+                            .Key("stop_count").Value(static_cast<int>(bus_info.stop_count))
+                            .Key("unique_stop_count").Value(static_cast<int>(bus_info.unique_stop_count))
+                            .Key("route_length").Value(bus_info.route_length)
+                            .Key("curvature").Value(bus_info.curvature)
+                            .EndDict()
+                            .Build()
+                        );
                     }
-                    responses.push_back(response); // Добавляем ответ в массив ответов
                 }
                 // Здесь будет код для обработки запросов на визуализацию карты и формирование ответа в виде JSON
                 else if (type == "Map") {
-                    json::Dict response;
-                    response["request_id"] = request_id;
                     std::ostringstream svg_output; // Строковый поток для хранения SVG-кода карты, который будет добавлен в ответ на запрос визуализации карты
 
                     // Рисуем маршруты на карте, добавляя SVG-элементы в svg_document_ внутри map_renderer
@@ -227,22 +247,23 @@ namespace tc {
 
                     // Получаем SVG-документ из map_renderer и выводим его в строковый поток
                     map_renderer_.GetSVGDocument().Render(svg_output);
-                    
-                    // Получаем строку с SVG-кодом из строкового потока. 
-                    // Следующие спецсимволы при выводе строк в JSON нужно экранировать: 
+
                     std::string svg_string = svg_output.str();
-                    
-                    // Добавляем SVG-код карты в ответ, экранируя специальные символы для корректного отображения 
-                    // в JSON (двойные кавычки ", обратный слэш \, символы возврата каретки и перевода строки)
-                    response["map"] = json::Node(svg_string); 
-                    
-                    responses.push_back(response); // Добавляем ответ в массив ответов
+
+                    responses.push_back(
+                        json::Builder{}
+                        .StartDict()
+                        .Key("request_id").Value(request_id)
+                        .Key("map").Value(svg_string)
+                        .EndDict()
+                        .Build()
+                    );
                 }
             }
-            response_doc = json::Document{responses};
+            response_doc = json::Document{ responses };
         }
-             
-        void JsonReader::PrintJson(std::ostream & output) const {
+
+        void JsonReader::PrintJson(std::ostream& output) const {
             json::Print(response_doc, output);
         }
 
@@ -260,7 +281,7 @@ namespace tc {
 
         svg::Rgba JsonReader::makeRGBA(const json::Array& color_array) {
             // если массив имеет 4 элемента, то это RGBA-цвет
-            if(color_array.size() != 4 || !color_array[3].IsDouble()) {
+            if (color_array.size() != 4 || !color_array[3].IsDouble()) {
                 throw std::invalid_argument("Invalid RGBA color array");
             }
             return svg::Rgba{
