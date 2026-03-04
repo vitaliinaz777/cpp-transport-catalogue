@@ -1,4 +1,7 @@
 #pragma once
+/*
+ * JSON-библиотека
+ */
 
 #include <iostream>
 #include <map>
@@ -23,7 +26,7 @@ namespace json {
         // Импорт всех конструкторов из std::variant в Node, чтобы можно было конструировать Node напрямую 
         // из любого из типов, которые может содержать std::variant, без написания явных конструкторов
         using variant::variant;
-        
+
         // Псевдоним для типа std::variant, который используется для представления значения узла JSON-дерева.
         using Value = variant;
 
@@ -31,7 +34,7 @@ namespace json {
         // и инициализирует базовый класс std::variant этим значением. 
         // Это позволяет создавать объекты Node, передавая им значения различных типов, 
         // которые может содержать std::variant, таких как int, double, std::string и т.д.
-        Node(Value value) : variant(std::move(value)) {} 
+        Node(Value value) : variant(std::move(value)) {}
 
         bool IsInt() const {
             return std::holds_alternative<int>(*this);
@@ -134,8 +137,8 @@ namespace json {
     public:
         // Конструктор по умолчанию, который позволяет создавать объекты Document
         // без необходимости передавать аргументы при их создании.
-        Document() = default; 
-        
+        Document() = default;
+
         explicit Document(Node root)
             : root_(std::move(root)) {
         }
