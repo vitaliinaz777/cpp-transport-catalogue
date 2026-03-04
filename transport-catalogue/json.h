@@ -1,7 +1,4 @@
 #pragma once
-/*
- * JSON-библиотека
- */
 
 #include <iostream>
 #include <map>
@@ -11,33 +8,31 @@
 
 namespace json {
 
-    class Node; // forard declaration
-
-    // Словарь который используется для представления JSON-объектов. 
-    // Ключами в нем являются "строки", а значениями — объекты типа Node, 
-    // которые могут представлять собой любые JSON-значения 
-    // (числа, строки, массивы, другие объекты и т.д.).
+    class Node;
     using Dict = std::map<std::string, Node>;
-
     using Array = std::vector<Node>;
 
-    using Value = std::variant<std::nullptr_t, Array, Dict, bool, int, double, std::string>;
-
-    // Класс исключения, который будет выбрасываться при ошибках парсинга JSON-документа
     class ParsingError : public std::runtime_error {
     public:
         using runtime_error::runtime_error;
     };
 
-    // Класс Node, который представляет собой узел JSON-дерева и может содержать любое JSON-значение.
-    class Node final : public Value { // 
+    class Node final
+        : private std::variant<std::nullptr_t, Array, Dict, bool, int, double, std::string> {
     public:
-        // Конструкторы для всех типов, которые может содержать Node
-        // (It imports all constructors from std::variant into Node, 
-        // so you can construct a Node directly from any of the variant's alternative types 
-        // without writing explicit constructors)
-        using Value::variant; 
+        // Импорт всех конструкторов из std::variant в Node, чтобы можно было конструировать Node напрямую 
+        // из любого из типов, которые может содержать std::variant, без написания явных конструкторов
+        using variant::variant;
         
+        // Псевдоним для типа std::variant, который используется для представления значения узла JSON-дерева.
+        using Value = variant;
+
+        // Конструктор, который принимает значение типа Value (который является псевдонимом для std::variant)
+        // и инициализирует базовый класс std::variant этим значением. 
+        // Это позволяет создавать объекты Node, передавая им значения различных типов, 
+        // которые может содержать std::variant, таких как int, double, std::string и т.д.
+        Node(Value value) : variant(std::move(value)) {} 
+
         bool IsInt() const {
             return std::holds_alternative<int>(*this);
         }
@@ -109,17 +104,24 @@ namespace json {
         const Dict& AsMap() const {
             using namespace std::literals;
             if (!IsMap()) {
-                throw std::logic_error("Not a map"s);
+                throw std::logic_error("Not a dict"s);
             }
 
             return std::get<Dict>(*this);
         }
 
         bool operator==(const Node& rhs) const {
-            return static_cast<const Value&>(*this) == static_cast<const Value&>(rhs);
+            return GetValue() == rhs.GetValue();
         }
 
+        // Метод GetValue возвращает константную ссылку на значение типа Value (псевдоним для std::variant)
         const Value& GetValue() const {
+            return *this;
+        }
+
+        // Перегрузка метода GetValue для неконстантного объекта Node, 
+        // возвращающая неконстантную ссылку на значение типа Value.
+        Value& GetValue() {
             return *this;
         }
     };
@@ -130,7 +132,10 @@ namespace json {
 
     class Document {
     public:
-        Document() = default;
+        // Конструктор по умолчанию, который позволяет создавать объекты Document
+        // без необходимости передавать аргументы при их создании.
+        Document() = default; 
+        
         explicit Document(Node root)
             : root_(std::move(root)) {
         }
