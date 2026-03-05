@@ -51,6 +51,7 @@ public:
 
 	const std::deque<tc::domain::Stop>& GetStops() const { return stops_; }
     const std::deque<tc::domain::Bus>& GetBuses() const { return buses_; }
+
 private:
 	// Хешер для пары указателей на остановки, который используется в хеш-таблице stop_distances_ для хранения расстояний между остановками
 	// Он объединяет хеши двух указателей, используя XOR и сдвиг, чтобы получить уникальный хеш для каждой пары остановок
