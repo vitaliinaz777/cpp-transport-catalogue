@@ -317,4 +317,3 @@ void MapRenderer::AddStopLabels(){
 
 } // namespace renderer
 } // namespace tc
-
