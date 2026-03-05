@@ -66,6 +66,8 @@ public:
 
 private:
     void AddPolylines();
+    svg::Text MakeUnderlayer(const svg::Point& position, const svg::Point& offset, uint32_t font_size, const std::string& font_family, const std::string& data, const std::string& font_weight) const;
+    svg::Text MakeLabel(const svg::Point& position, const svg::Point& offset, uint32_t font_size, const std::string& font_family, const std::string& data, const svg::Color& fill_color, const std::string& font_weight) const;
     void AddBusLabels();
     void AddStopCircles();
     void AddStopLabels();

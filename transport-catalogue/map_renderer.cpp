@@ -134,9 +134,45 @@ void MapRenderer::AddPolylines() {
             .SetStrokeWidth(render_settings_.line_width)
             .SetStrokeLineCap(svg::StrokeLineCap::ROUND)
             .SetStrokeLineJoin(svg::StrokeLineJoin::ROUND);
-        svg_document_.Add(route_line);
+        svg_document_.Add(route_line);  
         ++color_index;
     }
+}
+
+svg::Text MapRenderer::MakeUnderlayer(const svg::Point& position, const svg::Point& offset,
+    uint32_t font_size, const std::string& font_family, const std::string& data,
+    const std::string& font_weight) const {
+    svg::Text underlayer;
+    underlayer.SetPosition(position)
+        .SetOffset(offset)
+        .SetFontSize(font_size)
+        .SetFontFamily(font_family)
+        .SetData(data)
+        .SetFillColor(render_settings_.underlayer_color)
+        .SetStrokeColor(render_settings_.underlayer_color)
+        .SetStrokeWidth(render_settings_.underlayer_width)
+        .SetStrokeLineCap(svg::StrokeLineCap::ROUND)
+        .SetStrokeLineJoin(svg::StrokeLineJoin::ROUND);
+    if (!font_weight.empty()) {
+        underlayer.SetFontWeight(font_weight);
+    }
+    return underlayer;
+}
+
+svg::Text MapRenderer::MakeLabel(const svg::Point& position, const svg::Point& offset,
+    uint32_t font_size, const std::string& font_family, const std::string& data,
+    const svg::Color& fill_color, const std::string& font_weight) const {
+    svg::Text label;
+    label.SetPosition(position)
+        .SetOffset(offset)
+        .SetFontSize(font_size)
+        .SetFontFamily(font_family)
+        .SetData(data)
+        .SetFillColor(fill_color);
+    if (!font_weight.empty()) {
+        label.SetFontWeight(font_weight);
+    }
+    return label;
 }
 
 void MapRenderer::AddBusLabels(){
@@ -170,34 +206,14 @@ void MapRenderer::AddBusLabels(){
         }
 
         const auto& color = render_settings_.color_palette[color_index % render_settings_.color_palette.size()];
+        const svg::Point offset{ render_settings_.bus_label_offset.x, render_settings_.bus_label_offset.y };
 
         // Лямбда для добавления пары подложка + надпись
         auto render_bus_label = [&](const svg::Point& point) {
-            // Подложка
-            svg::Text underlayer;
-            underlayer.SetPosition(point)
-                .SetOffset({ render_settings_.bus_label_offset.x, render_settings_.bus_label_offset.y })
-                .SetFontSize(render_settings_.bus_label_font_size)
-                .SetFontFamily("Verdana")
-                .SetFontWeight("bold")
-                .SetData(bus.name)
-                .SetFillColor(render_settings_.underlayer_color)
-                .SetStrokeColor(render_settings_.underlayer_color)
-                .SetStrokeWidth(render_settings_.underlayer_width)
-                .SetStrokeLineCap(svg::StrokeLineCap::ROUND)
-                .SetStrokeLineJoin(svg::StrokeLineJoin::ROUND);
-            svg_document_.Add(underlayer);
-
-            // Надпись
-            svg::Text label;
-            label.SetPosition(point)
-                .SetOffset({ render_settings_.bus_label_offset.x, render_settings_.bus_label_offset.y })
-                .SetFontSize(render_settings_.bus_label_font_size)
-                .SetFontFamily("Verdana")
-                .SetFontWeight("bold")
-                .SetData(bus.name)
-                .SetFillColor(color);
-            svg_document_.Add(label);
+            svg_document_.Add(MakeUnderlayer(point, offset,
+                render_settings_.bus_label_font_size, "Verdana", bus.name, "bold"));
+            svg_document_.Add(MakeLabel(point, offset,
+                render_settings_.bus_label_font_size, "Verdana", bus.name, color, "bold"));
         };
 
         // Первая конечная остановка — всегда первая остановка маршрута
@@ -290,29 +306,12 @@ void MapRenderer::AddStopLabels(){
     for (const auto& [name, stop] : unique_stops) {
         const svg::Point point = proj(stop->coordinates);
 
-        // Подложка
-        svg::Text underlayer;
-        underlayer.SetPosition(point)
-            .SetOffset({ render_settings_.stop_label_offset.x, render_settings_.stop_label_offset.y })
-            .SetFontSize(render_settings_.stop_label_font_size)
-            .SetFontFamily("Verdana")
-            .SetData(std::string(name))
-            .SetFillColor(render_settings_.underlayer_color)
-            .SetStrokeColor(render_settings_.underlayer_color)
-            .SetStrokeWidth(render_settings_.underlayer_width)
-            .SetStrokeLineCap(svg::StrokeLineCap::ROUND)
-            .SetStrokeLineJoin(svg::StrokeLineJoin::ROUND);
-        svg_document_.Add(underlayer);
+        const svg::Point offset{ render_settings_.stop_label_offset.x, render_settings_.stop_label_offset.y };
 
-        // Надпись
-        svg::Text label;
-        label.SetPosition(point)
-            .SetOffset({ render_settings_.stop_label_offset.x, render_settings_.stop_label_offset.y })
-            .SetFontSize(render_settings_.stop_label_font_size)
-            .SetFontFamily("Verdana")
-            .SetData(std::string(name))
-            .SetFillColor("black");
-        svg_document_.Add(label);
+        svg_document_.Add(MakeUnderlayer(point, offset,
+            render_settings_.stop_label_font_size, "Verdana", std::string(name), ""));
+        svg_document_.Add(MakeLabel(point, offset,
+            render_settings_.stop_label_font_size, "Verdana", std::string(name), svg::Color("black"), ""));
     }
 }
 
