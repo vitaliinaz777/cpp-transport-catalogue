@@ -14,6 +14,11 @@
 
 namespace graph {
 
+// Класс, реализующий маршрутизатор для взвешенного ориентированного графа. 
+// Он использует алгоритм Флойда-Уоршелла для предвычисления кратчайших путей между всеми парами вершин графа.
+// Конструктор принимает граф и инициализирует внутренние структуры данных для хранения
+// информации о маршрутах. Метод BuildRoute строит оптимальный маршрут между двумя вершинами, 
+// возвращая его вес и последовательность ребер, составляющих маршрут.   
 template <typename Weight>
 class Router {
 private:
@@ -23,19 +28,25 @@ public:
     explicit Router(const Graph& graph);
 
     struct RouteInfo {
-        Weight weight;
-        std::vector<EdgeId> edges;
+        Weight weight; // Суммарный вес маршрута, который может представлять собой, например, время в пути.
+        std::vector<EdgeId> edges; // Последовательность идентификаторов ребер, составляющих маршрут. Идентификаторы ребер соответствуют их позициям в списке всех ребер графа.
     };
 
     std::optional<RouteInfo> BuildRoute(VertexId from, VertexId to) const;
 
 private:
+    // Внутренняя структура данных для хранения информации о маршрутах между всеми парами вершин.
     struct RouteInternalData {
-        Weight weight;
-        std::optional<EdgeId> prev_edge;
+        Weight weight; // Суммарный вес маршрута, который может представлять собой, например, время в пути.
+        std::optional<EdgeId> prev_edge; // Идентификатор предыдущего ребра в маршруте, если оно существует.
     };
+
+    // Двумерный вектор, где routes_internal_data_[i][j] содержит информацию о кратчайшем маршруте от вершины i до вершины j.
     using RoutesInternalData = std::vector<std::vector<std::optional<RouteInternalData>>>;
 
+    // Метод для инициализации внутренней структуры данных маршрутов на основе графа. 
+    // Он заполняет начальные значения для маршрутов между всеми парами вершин, 
+    // используя информацию о непосредственных ребрах графа.
     void InitializeRoutesInternalData(const Graph& graph) {
         const size_t vertex_count = graph.GetVertexCount();
         for (VertexId vertex = 0; vertex < vertex_count; ++vertex) {
@@ -53,6 +64,7 @@ private:
         }
     }
 
+    // Метод для релаксации маршрутов между всеми парами вершин через заданную вершину.
     void RelaxRoute(VertexId vertex_from, VertexId vertex_to, const RouteInternalData& route_from,
                     const RouteInternalData& route_to) {
         auto& route_relaxing = routes_internal_data_[vertex_from][vertex_to];
@@ -63,6 +75,11 @@ private:
         }
     }
 
+    // Метод для релаксации маршрутов между всеми парами вершин через заданную вершину. 
+    // Он итерируется по всем вершинам графа, проверяя наличие маршрутов от каждой вершины 
+    // к заданной вершине и от заданной вершины к каждой вершине. 
+    // Если такие маршруты существуют, он вызывает метод RelaxRoute для обновления информации 
+    // о маршрутах между этими вершинами через заданную вершину.
     void RelaxRoutesInternalDataThroughVertex(size_t vertex_count, VertexId vertex_through) {
         for (VertexId vertex_from = 0; vertex_from < vertex_count; ++vertex_from) {
             if (const auto& route_from = routes_internal_data_[vertex_from][vertex_through]) {
@@ -75,11 +92,14 @@ private:
         }
     }
 
-    static constexpr Weight ZERO_WEIGHT{};
-    const Graph& graph_;
-    RoutesInternalData routes_internal_data_;
+    static constexpr Weight ZERO_WEIGHT{}; // Константа, представляющая нулевой вес маршрута. Она используется для инициализации маршрутов от вершины к самой себе.
+    const Graph& graph_; // Ссылка на граф, для которого строится маршрутизатор. Она используется для доступа к структуре графа и информации о ребрах при построении маршрутов.
+    RoutesInternalData routes_internal_data_; // Двумерный вектор, где routes_internal_data_[i][j] содержит информацию о кратчайшем маршруте от вершины i до вершины j. Он используется для хранения и обновления информации о маршрутах между всеми парами вершин в процессе работы алгоритма Флойда-Уоршелла.
 };
 
+
+// Конструктор инициализирует внутренние структуры данных маршрутов на основе графа и 
+// выполняет алгоритм Флойда-Уоршелла для предвычисления кратчайших путей между всеми парами вершин графа.
 template <typename Weight>
 Router<Weight>::Router(const Graph& graph)
     : graph_(graph)
@@ -94,6 +114,8 @@ Router<Weight>::Router(const Graph& graph)
     }
 }
 
+// Метод BuildRoute строит оптимальный маршрут между двумя вершинами, 
+// возвращая его вес и последовательность ребер, составляющих маршрут.
 template <typename Weight>
 std::optional<typename Router<Weight>::RouteInfo> Router<Weight>::BuildRoute(VertexId from,
                                                                              VertexId to) const {
