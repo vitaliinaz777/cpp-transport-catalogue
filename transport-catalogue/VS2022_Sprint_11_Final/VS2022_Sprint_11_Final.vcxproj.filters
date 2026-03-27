@@ -42,6 +42,15 @@
     <ClInclude Include="..\json_builder.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\graph.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ranges.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\router.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\geo.cpp">
@@ -74,5 +83,34 @@
     <ClCompile Include="..\json_builder.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\e1_map.pdf">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="..\e2_map.pdf">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="..\e3_map.pdf">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="..\s12_final_opentest_1.json">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="..\s12_final_opentest_1_answer.json">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="..\s12_final_opentest_2.json">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="..\s12_final_opentest_2_answer.json">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="..\s12_final_opentest_3.json">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="..\s12_final_opentest_3_answer.json">
+      <Filter>Resource Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

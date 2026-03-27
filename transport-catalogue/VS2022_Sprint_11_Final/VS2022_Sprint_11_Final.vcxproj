@@ -126,11 +126,14 @@
   <ItemGroup>
     <ClInclude Include="..\domain.h" />
     <ClInclude Include="..\geo.h" />
+    <ClInclude Include="..\graph.h" />
     <ClInclude Include="..\json.h" />
     <ClInclude Include="..\json_builder.h" />
     <ClInclude Include="..\json_reader.h" />
     <ClInclude Include="..\map_renderer.h" />
+    <ClInclude Include="..\ranges.h" />
     <ClInclude Include="..\request_handler.h" />
+    <ClInclude Include="..\router.h" />
     <ClInclude Include="..\svg.h" />
     <ClInclude Include="..\transport_catalogue.h" />
   </ItemGroup>
@@ -145,6 +148,17 @@
     <ClCompile Include="..\request_handler.cpp" />
     <ClCompile Include="..\svg.cpp" />
     <ClCompile Include="..\transport_catalogue.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\e1_map.pdf" />
+    <None Include="..\e2_map.pdf" />
+    <None Include="..\e3_map.pdf" />
+    <None Include="..\s12_final_opentest_1.json" />
+    <None Include="..\s12_final_opentest_1_answer.json" />
+    <None Include="..\s12_final_opentest_2.json" />
+    <None Include="..\s12_final_opentest_2_answer.json" />
+    <None Include="..\s12_final_opentest_3.json" />
+    <None Include="..\s12_final_opentest_3_answer.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
