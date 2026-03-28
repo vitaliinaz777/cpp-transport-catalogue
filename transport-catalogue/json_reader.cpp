@@ -157,11 +157,11 @@ void JsonReader::ProcessStatRequests() {
                 .EndDict();
         }
     }
-    response_doc = json::Document{ builder.EndArray().Build() };
+    response_doc_ = json::Document{ builder.EndArray().Build() };
 }
 
 void JsonReader::PrintJson(std::ostream& output) const {
-    json::Print(response_doc, output);
+    json::Print(response_doc_, output);
 }
 
 svg::Rgb JsonReader::makeRGB(const json::Array& color_array) {
