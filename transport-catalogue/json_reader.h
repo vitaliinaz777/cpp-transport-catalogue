@@ -13,7 +13,7 @@ namespace tc {
     namespace json_reader {
         class JsonReader {
         public:
-            JsonReader() = delete; // Удаляем конструктор по умолчанию, чтобы нельзя было создать объект JsonReader без передачи TransportCatalogue
+            JsonReader() = delete; // Удаляем конструктор по умолчанию, чтобы нельзя было создать объект JsonReader без передачи TransportCatalogue и MapRenderer
             explicit JsonReader(tc::TransportCatalogue& catalogue, tc::renderer::MapRenderer& map_renderer);
 
             void ReadJson(std::istream& input);

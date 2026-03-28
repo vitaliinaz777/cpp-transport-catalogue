@@ -255,8 +255,9 @@ void JsonReader::AddBusesToCatalogue() {
                     }
                 }
             }
-            else { // Если маршрут не кольцевой, то добавляем остановки в порядке их следования,
-                // а затем в обратном порядке, исключая последнюю остановку, которая уже была добавлена
+            // Если маршрут не кольцевой, то добавляем остановки в порядке их следования,
+            // а затем в обратном порядке, исключая последнюю остановку, которая уже была добавлена
+            else { 
                 for (const auto& stop_node : stops_array) {
                     const auto& stop_name = stop_node.AsString();
                     const auto* stop_ptr = catalogue_.FindStop(stop_name);
