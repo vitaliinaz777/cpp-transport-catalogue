@@ -8,6 +8,9 @@
 #include "json.h"
 #include "map_renderer.h"
 #include "json_builder.h"
+#include "transport_router.h"
+
+#include <memory>
 
 namespace tc {
     namespace json_reader {
@@ -19,6 +22,7 @@ namespace tc {
             void ReadJson(std::istream& input);
             void ProcessBaseRequests();
             void ProcessRenderSettings(); // Обрабатываем настройки визуализации карты, если они есть в JSON
+            void ProcessRoutingSettings(); // Обрабатываем настройки маршрутизации, если они есть в JSON
             void ProcessStatRequests();
             void PrintJson(std::ostream& output) const;
         private:
@@ -33,6 +37,7 @@ namespace tc {
             json::Document response_doc_; // Создаем JSON-документ для хранения массива ответов
             // Ссылка на класс для визуализации карты маршрутов, который может понадобиться для обработки запросов на визуализацию карты
             tc::renderer::MapRenderer& map_renderer_;
+            std::unique_ptr<tc::router::TransportRouter> transport_router_; // Маршрутизатор для построения оптимальных маршрутов
         };
     } // namespace json_reader
 } // namespace tc

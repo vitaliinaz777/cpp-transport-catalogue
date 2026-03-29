@@ -81,6 +81,17 @@ void JsonReader::ProcessRenderSettings() {
     }
 }
 
+// Обрабатываем настройки маршрутизации, если они есть в JSON, и создаём маршрутизатор
+void JsonReader::ProcessRoutingSettings() {
+    if (document_.GetRoot().AsMap().count("routing_settings") > 0) {
+        const auto& routing_settings_Dict = document_.GetRoot().AsMap().at("routing_settings").AsMap();
+        tc::router::RoutingSettings settings;
+        settings.bus_wait_time = routing_settings_Dict.at("bus_wait_time").AsInt();
+        settings.bus_velocity = routing_settings_Dict.at("bus_velocity").AsDouble();
+        transport_router_ = std::make_unique<tc::router::TransportRouter>(settings, catalogue_);
+    }
+}
+
 // Обрабатываем запросы на получение информации об остановке, маршруте и визуализацию карты.
 // Для этого используем json::Builder для формирования каждого ответа на запрос и добавляем
 // эти ответы в массив responses, который затем сохраняем в response_doc
@@ -155,6 +166,54 @@ void JsonReader::ProcessStatRequests() {
                 .Key("request_id").Value(request_id)
                 .Key("map").Value(svg_string)
                 .EndDict();
+        }
+        // Обработка запросов на построение маршрута между двумя остановками
+        else if (type == "Route") {
+            const auto& stop_from = request.AsMap().at("from").AsString();
+            const auto& stop_to = request.AsMap().at("to").AsString();
+
+            if (!transport_router_) {
+                builder.StartDict()
+                    .Key("request_id").Value(request_id)
+                    .Key("error_message").Value(std::string("not found"))
+                    .EndDict();
+            }
+            else {
+                auto route_result = transport_router_->BuildRoute(stop_from, stop_to);
+                if (!route_result) {
+                    builder.StartDict()
+                        .Key("request_id").Value(request_id)
+                        .Key("error_message").Value(std::string("not found"))
+                        .EndDict();
+                }
+                else {
+                    builder.StartDict()
+                        .Key("request_id").Value(request_id)
+                        .Key("total_time").Value(route_result->total_time)
+                        .Key("items").StartArray();
+
+                    for (const auto& item : route_result->items) {
+                        if (item.type == tc::router::RouteItem::Type::Wait) {
+                            builder.StartDict()
+                                .Key("type").Value(std::string("Wait"))
+                                .Key("stop_name").Value(item.wait.stop_name)
+                                .Key("time").Value(item.wait.time)
+                                .EndDict();
+                        }
+                        else if (item.type == tc::router::RouteItem::Type::Bus) {
+                            builder.StartDict()
+                                .Key("type").Value(std::string("Bus"))
+                                .Key("bus").Value(item.bus.bus_name)
+                                .Key("span_count").Value(item.bus.span_count)
+                                .Key("time").Value(item.bus.time)
+                                .EndDict();
+                        }
+                    }
+
+                    builder.EndArray()
+                        .EndDict();
+                }
+            }
         }
     }
     response_doc_ = json::Document{ builder.EndArray().Build() };

@@ -36,6 +36,7 @@ int main() {
     json_reader.ReadJson(cin); // Считываем JSON из стандартного ввода
     json_reader.ProcessBaseRequests(); // Обрабатываем запросы на создание базы данных и заполняем транспортный справочник
     json_reader.ProcessRenderSettings(); // Обрабатываем настройки визуализации карты, если они есть в JSON
+    json_reader.ProcessRoutingSettings(); // Обрабатываем настройки маршрутизации и строим граф для поиска оптимальных маршрутов
     json_reader.ProcessStatRequests(); // Обрабатываем запросы на получение статистики и формируем ответы в виде JSON
     json_reader.PrintJson(cout); // Выводим ответы в виде JSON в стандартный вывод
 

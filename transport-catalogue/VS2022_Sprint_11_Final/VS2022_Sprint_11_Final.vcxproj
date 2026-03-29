@@ -136,6 +136,7 @@
     <ClInclude Include="..\router.h" />
     <ClInclude Include="..\svg.h" />
     <ClInclude Include="..\transport_catalogue.h" />
+    <ClInclude Include="..\transport_router.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\domain.cpp" />
