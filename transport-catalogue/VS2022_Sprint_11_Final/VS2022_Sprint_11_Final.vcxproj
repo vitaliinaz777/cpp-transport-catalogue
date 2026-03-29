@@ -153,12 +153,24 @@
     <None Include="..\e1_map.pdf" />
     <None Include="..\e2_map.pdf" />
     <None Include="..\e3_map.pdf" />
-    <None Include="..\s12_final_opentest_1.json" />
-    <None Include="..\s12_final_opentest_1_answer.json" />
-    <None Include="..\s12_final_opentest_2.json" />
-    <None Include="..\s12_final_opentest_2_answer.json" />
-    <None Include="..\s12_final_opentest_3.json" />
-    <None Include="..\s12_final_opentest_3_answer.json" />
+    <None Include="..\tests\s12_final_opentest_1.json" />
+    <None Include="..\tests\s12_final_opentest_1_answer.json" />
+    <None Include="..\tests\s12_final_opentest_2.json" />
+    <None Include="..\tests\s12_final_opentest_2_answer.json" />
+    <None Include="..\tests\s12_final_opentest_3.json" />
+    <None Include="..\tests\s12_final_opentest_3_answer.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\tasks\task1.txt" />
+    <Text Include="..\tasks\task10.txt" />
+    <Text Include="..\tasks\task2.txt" />
+    <Text Include="..\tasks\task3.txt" />
+    <Text Include="..\tasks\task4.txt" />
+    <Text Include="..\tasks\task5.txt" />
+    <Text Include="..\tasks\task6.txt" />
+    <Text Include="..\tasks\task7.txt" />
+    <Text Include="..\tasks\task8.txt" />
+    <Text Include="..\tasks\task9.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

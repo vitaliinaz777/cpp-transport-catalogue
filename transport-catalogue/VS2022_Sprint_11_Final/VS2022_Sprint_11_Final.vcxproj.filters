@@ -13,6 +13,12 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="tests">
+      <UniqueIdentifier>{8de9cf4f-3050-477b-8b80-131cba5286ba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tasks">
+      <UniqueIdentifier>{645b9969-dd6c-4d45-87dc-238daaba32ce}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\json.h">
@@ -94,23 +100,55 @@
     <None Include="..\e3_map.pdf">
       <Filter>Resource Files</Filter>
     </None>
-    <None Include="..\s12_final_opentest_1.json">
-      <Filter>Resource Files</Filter>
+    <None Include="..\tests\s12_final_opentest_1.json">
+      <Filter>tests</Filter>
     </None>
-    <None Include="..\s12_final_opentest_1_answer.json">
-      <Filter>Resource Files</Filter>
+    <None Include="..\tests\s12_final_opentest_1_answer.json">
+      <Filter>tests</Filter>
     </None>
-    <None Include="..\s12_final_opentest_2.json">
-      <Filter>Resource Files</Filter>
+    <None Include="..\tests\s12_final_opentest_2.json">
+      <Filter>tests</Filter>
     </None>
-    <None Include="..\s12_final_opentest_2_answer.json">
-      <Filter>Resource Files</Filter>
+    <None Include="..\tests\s12_final_opentest_2_answer.json">
+      <Filter>tests</Filter>
     </None>
-    <None Include="..\s12_final_opentest_3.json">
-      <Filter>Resource Files</Filter>
+    <None Include="..\tests\s12_final_opentest_3.json">
+      <Filter>tests</Filter>
     </None>
-    <None Include="..\s12_final_opentest_3_answer.json">
-      <Filter>Resource Files</Filter>
+    <None Include="..\tests\s12_final_opentest_3_answer.json">
+      <Filter>tests</Filter>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\tasks\task1.txt">
+      <Filter>tasks</Filter>
+    </Text>
+    <Text Include="..\tasks\task2.txt">
+      <Filter>tasks</Filter>
+    </Text>
+    <Text Include="..\tasks\task3.txt">
+      <Filter>tasks</Filter>
+    </Text>
+    <Text Include="..\tasks\task4.txt">
+      <Filter>tasks</Filter>
+    </Text>
+    <Text Include="..\tasks\task5.txt">
+      <Filter>tasks</Filter>
+    </Text>
+    <Text Include="..\tasks\task6.txt">
+      <Filter>tasks</Filter>
+    </Text>
+    <Text Include="..\tasks\task7.txt">
+      <Filter>tasks</Filter>
+    </Text>
+    <Text Include="..\tasks\task8.txt">
+      <Filter>tasks</Filter>
+    </Text>
+    <Text Include="..\tasks\task9.txt">
+      <Filter>tasks</Filter>
+    </Text>
+    <Text Include="..\tasks\task10.txt">
+      <Filter>tasks</Filter>
+    </Text>
   </ItemGroup>
 </Project>

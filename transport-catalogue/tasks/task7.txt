@@ -1,0 +1,150 @@
+[Начало TASK7 "Названия маршрутов" (ГОТОВО)]:
+Карта состоит из четырёх типов объектов. Порядок их вывода в SVG-документ:
+1. ломаные линии маршрутов,
+2. названия маршрутов,
+3. круги, обозначающие остановки,
+4. названия остановок.
+
+Ваша программа умеет рисовать первый слой. Теперь вы научите её рисовать остальные слои.
+
+JSON-документ ниже содержит:
+- описание пяти остановок и двух маршрутов,
+- настройки, управляющие визуализацией карты.
+
+Алгоритм визуализации карты рассматривается на примере этого документа Test_SVG_Bus_114_green_and_Bus_14_orange.json
+
+1. Ломаные линии маршрутов. ГОТОВО! Программа уже умеет рисовать. Поэтому в этом пункте мы не будем на это отвлекаться и сразу перейдём к следующему слою.
+
+2. Названия маршрутов:
+Название маршрута должно отрисовываться у каждой из его конечных остановок. В кольцевом маршруте — когда "is_roundtrip": true — конечной считается первая остановка маршрута. А в некольцевом — первая и последняя.
+Названия маршрутов должны быть нарисованы в алфавитном порядке. Для каждого маршрута сначала выводится название для его первой конечной остановки, а затем, если маршрут некольцевой и конечные не совпадают, — для второй конечной.
+Если остановок у маршрута нет, его название выводиться не должно.
+Для каждого названия у конечной выведите два текстовых объекта: подложку и саму надпись.
+
+Общие свойства обоих объектов:
+- x и y — координаты соответствующей остановки;
+- смещение dx и dy равно настройке bus_label_offset;
+- размер шрифта font-size равен настройке bus_label_font_size;
+- название шрифта font-family — "Verdana";
+- толщина шрифта font-weight — "bold".
+- содержимое — название автобуса.
+
+Дополнительные свойства подложки:
+- цвет заливки fill и цвет линий stroke равны настройке underlayer_color;
+- толщина линий stroke-width равна настройке underlayer_width;
+- формы конца линии stroke-linecap и соединений stroke-linejoin равны round.
+
+Дополнительное свойство самой надписи:
+- Цвет заливки fill равен цвету соответствующего автобусного маршрута из палитры.
+
+Для JSON-документа из примера ожидаемый вывод такой:
+<?xml version="1.0" encoding="UTF-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1">
+  <polyline points="99.2283,329.5 50,232.18 99.2283,329.5" fill="none" stroke="green" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="550,190.051 279.22,50 333.61,269.08 550,190.051" fill="none" stroke="rgb(255,160,0)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <text fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" x="99.2283" y="329.5" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">114</text>
+  <text fill="green" x="99.2283" y="329.5" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">114</text>
+  <text fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" x="50" y="232.18" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">114</text>
+  <text fill="green" x="50" y="232.18" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">114</text>
+  <text fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" x="550" y="190.051" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">14</text>
+  <text fill="rgb(255,160,0)" x="550" y="190.051" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">14</text>
+</svg>
+
+Этот документ содержит три пары <text>, следующие сразу за ломаными линиями маршрутов:
+- Подложка и надпись “114” рядом с начальной остановкой “Morskoy vokzal” с координатами (99.2283, 329.5).
+- Подложка и надпись “114” рядом с конечной остановкой “Rivierskiy most” с координатами (50, 232.18).
+- Подложка и надпись “14” рядом с начальной остановкой “Ulitsa Lizy Chaikinoi” с координатами (550, 190.051).
+Эти надписи выводятся со смещениями dx=7 и dy=15, которые заданы в словаре render_settings.
+Надписи не сливаются с линиями благодаря белой подложке с обводкой
+
+3. Символы остановок:
+Каждая остановка маршрута изображается на карте в виде кружочков белого цвета. Их нужно отрисовать для всех маршрутов, где есть остановки. Одна остановка — один кружочек. Выводите их по одному в порядке возрастания названия остановки, независимо от количества маршрутов, которые через неё проходят. Остановки, через которые не проходит ни один автобус, выводиться не должны.
+
+Атрибуты окружности:
+- координаты центра cx и cy — координаты соответствующей остановки на карте;
+- радиус r равен настройке stop_radius из словаря render_settings;
+- цвет заливки fill — "white".
+
+Для JSON документа из примера вывод ожидается такой:
+<?xml version="1.0" encoding="UTF-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1">
+  <polyline points="99.2283,329.5 50,232.18 99.2283,329.5" fill="none" stroke="green" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="550,190.051 279.22,50 333.61,269.08 550,190.051" fill="none" stroke="rgb(255,160,0)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <text fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" x="99.2283" y="329.5" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">114</text>
+  <text fill="green" x="99.2283" y="329.5" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">114</text>
+  <text fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" x="50" y="232.18" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">114</text>
+  <text fill="green" x="50" y="232.18" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">114</text>
+  <text fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" x="550" y="190.051" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">14</text>
+  <text fill="rgb(255,160,0)" x="550" y="190.051" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">14</text>
+  <circle cx="279.22" cy="50" r="5" fill="white"/>
+  <circle cx="99.2283" cy="329.5" r="5" fill="white"/>
+  <circle cx="50" cy="232.18" r="5" fill="white"/>
+  <circle cx="333.61" cy="269.08" r="5" fill="white"/>
+  <circle cx="550" cy="190.051" r="5" fill="white"/>
+</svg>
+
+В этом документе SVG следом за текстами с названиями маршрутов содержатся пять тегов <circle>, нарисованных в остановках:
+- “Elektroseti”
+- “Morskoy vokzal”
+- “Rivierskiy most”
+- “Ulitsa Dokuchaeva”
+- “Ulitsa Lizy Chaikinoi”
+
+4. Названия остановок:
+Названия остановок выводятся в лексикографическом порядке, по одному на каждую остановку, независимо от количества автобусов, которые через неё проходят. Названия остановок, через которые не проходит ни один маршрут, отрисовывать не надо.
+Для каждой остановки выведите два текстовых объекта: подложку и саму надпись.
+
+Общие свойства обоих объектов:
+- x и y — координаты соответствующей остановки;
+- смещение dx и dy равно настройке stop_label_offset;
+- размер шрифта font-size равен настройке stop_label_font_size;
+- название шрифта font-family — "Verdana";
+- свойства font-weight быть не должно;
+- содержимое — название остановки.
+
+Дополнительные свойства подложки:
+- цвет заливки fill и цвет линий stroke равны настройке underlayer_color;
+- толщина линий stroke-width равна настройке underlayer_width;
+- формы конца линии stroke-linecap и соединений stroke-linejoin равны "round".
+
+Дополнительное свойство самой надписи:
+- цвет заливки fill — "black".
+
+Для JSON-документа из примера ожидаемый вывод такой:
+<?xml version="1.0" encoding="UTF-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1">
+  <polyline points="99.2283,329.5 50,232.18 99.2283,329.5" fill="none" stroke="green" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="550,190.051 279.22,50 333.61,269.08 550,190.051" fill="none" stroke="rgb(255,160,0)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <text fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" x="99.2283" y="329.5" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">114</text>
+  <text fill="green" x="99.2283" y="329.5" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">114</text>
+  <text fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" x="50" y="232.18" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">114</text>
+  <text fill="green" x="50" y="232.18" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">114</text>
+  <text fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" x="550" y="190.051" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">14</text>
+  <text fill="rgb(255,160,0)" x="550" y="190.051" dx="7" dy="15" font-size="20" font-family="Verdana" font-weight="bold">14</text>
+  <circle cx="279.22" cy="50" r="5" fill="white"/>
+  <circle cx="99.2283" cy="329.5" r="5" fill="white"/>
+  <circle cx="50" cy="232.18" r="5" fill="white"/>
+  <circle cx="333.61" cy="269.08" r="5" fill="white"/>
+  <circle cx="550" cy="190.051" r="5" fill="white"/>
+  <text fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" x="279.22" y="50" dx="7" dy="-3" font-size="20" font-family="Verdana">Elektroseti</text>
+  <text fill="black" x="279.22" y="50" dx="7" dy="-3" font-size="20" font-family="Verdana">Elektroseti</text>
+  <text fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" x="99.2283" y="329.5" dx="7" dy="-3" font-size="20" font-family="Verdana">Morskoy vokzal</text>
+  <text fill="black" x="99.2283" y="329.5" dx="7" dy="-3" font-size="20" font-family="Verdana">Morskoy vokzal</text>
+  <text fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" x="50" y="232.18" dx="7" dy="-3" font-size="20" font-family="Verdana">Rivierskiy most</text>
+  <text fill="black" x="50" y="232.18" dx="7" dy="-3" font-size="20" font-family="Verdana">Rivierskiy most</text>
+  <text fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" x="333.61" y="269.08" dx="7" dy="-3" font-size="20" font-family="Verdana">Ulitsa Dokuchaeva</text>
+  <text fill="black" x="333.61" y="269.08" dx="7" dy="-3" font-size="20" font-family="Verdana">Ulitsa Dokuchaeva</text>
+  <text fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" x="550" y="190.051" dx="7" dy="-3" font-size="20" font-family="Verdana">Ulitsa Lizy Chaikinoi</text>
+  <text fill="black" x="550" y="190.051" dx="7" dy="-3" font-size="20" font-family="Verdana">Ulitsa Lizy Chaikinoi</text>
+</svg>
+
+Как будет тестироваться ваш код:
+Тренажёр подаст на stdin программы валидный JSON документ и сравнит выведенное в stdout SVG-изображение с ожидаемым по тем же принципам, что и в задачах по разработке SVG-библиотеки.
+Гарантируется, что названия маршрутов и остановок в JSON будут содержать только цифры, буквы английского алфавита и пробелы.
+Чтобы ваш код прошёл тесты, соблюдайте порядок отрисовки и алгоритм проекции остановок на плоскую карту.
+
+Подсказки по реализации:
+- Выполняйте задание по частям. Как только добьётесь сходства своего SVG-изображения с примером, приступайте к визуализации следующего слоя.
+- Соблюдайте указанный в условии порядок рисования остановок, линий маршрутов и надписей. Иначе тренажёр будет считать результат визуализации некорректным.
+
+[Конец TASK7 (ГОТОВО)]
