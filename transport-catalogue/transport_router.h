@@ -158,14 +158,22 @@ private:
         size_t vertex_count = stops.size() * 2;
         graph_ = graph::DirectedWeightedGraph<double>(vertex_count);
 
-        // Идентификатор вершины, который будет использоваться для добавления рёбер в граф.
-        // Он начинается с 0 и увеличивается на 2 для каждой остановки, так как для каждой остановки 
-        // мы добавляем 2 вершины (wait_vertex и ride_vertex).
-        graph::VertexId vertex_id = 0; 
+        // Наполняем граф рёбрами ожидания для каждой остановки
+        AddStopEdges(stops);
 
-        // Добавляем рёбра ожидания для каждой остановки: wait_vertex -> ride_vertex с весом bus_wait_time 
-        // и сохраняем информацию о каждом ребре в хеш-таблице edge_id_to_item_ для последующего 
-        // восстановления маршрута по идентификаторам рёбер.  
+        // Наполняем граф рёбрами проезда для каждого маршрута
+        AddBusEdges(buses);
+    }
+
+    // Добавляет рёбра ожидания для каждой остановки: wait_vertex -> ride_vertex с весом bus_wait_time
+    // и сохраняет информацию о каждом ребре в хеш-таблице edge_id_to_item_ для последующего
+    // восстановления маршрута по идентификаторам рёбер.
+    void AddStopEdges(const std::deque<domain::Stop>& stops) {
+        // Идентификатор вершины, который будет использоваться для добавления рёбер в граф.
+        // Он начинается с 0 и увеличивается на 2 для каждой остановки, так как для каждой остановки
+        // мы добавляем 2 вершины (wait_vertex и ride_vertex).
+        graph::VertexId vertex_id = 0;
+
         for (const auto& stop : stops) {
             graph::VertexId wait_vertex = vertex_id++;
             graph::VertexId ride_vertex = vertex_id++;
@@ -175,34 +183,21 @@ private:
             // Ребро ожидания: wait -> ride, вес = bus_wait_time
             auto edge_id = graph_.AddEdge({wait_vertex, ride_vertex, static_cast<double>(settings_.bus_wait_time)});
 
-            RouteItem item; // Элемент маршрута для рёбра ожидания
-            
-            // Тип элемента маршрута как Wait, что означает, что этот элемент представляет собой ожидание на остановке
+            RouteItem item;
             item.type = RouteItem::Type::Wait;
-
-            // Имя остановки для элемента маршрута, используя имя текущей остановки из транспортного справочника
             item.wait.stop_name = stop.name;
-
-            // Время ожидания для элемента маршрута, используя значение bus_wait_time из настроек маршрутизации, 
-            // преобразованное в тип double
             item.wait.time = static_cast<double>(settings_.bus_wait_time);
-
-            // Сохраняем элемент маршрута в хеш-таблице edge_id_to_item_, используя идентификатор ребра в качестве ключа,
-            // что позволяет нам позже восстановить последовательность действий на маршруте по идентификаторам рёбер
-            edge_id_to_item_[edge_id] = std::move(item); 
+            edge_id_to_item_[edge_id] = std::move(item);
         }
+    }
 
+    // Для каждого маршрута добавляет рёбра между всеми парами остановок.
+    // Для каждого маршрута проходим по всем его остановкам и добавляем рёбра от ride_vertex[i] до wait_vertex[j]
+    // для всех пар (i, j) где i < j, с весом, равным суммарному времени проезда от остановки i до j на этом маршруте.
+    void AddBusEdges(const std::deque<domain::Bus>& buses) {
         // Преобразуем скорость из км/ч в м/мин для удобства расчёта времени в пути между остановками
-        const double velocity_m_per_min = settings_.bus_velocity * 1000.0 / 60.0; 
+        const double velocity_m_per_min = settings_.bus_velocity * 1000.0 / 60.0;
 
-        // Для каждого маршрута добавляем рёбра между всеми парами остановок.
-        // Для каждого маршрута проходим по всем его остановкам и добавляем рёбра от ride_vertex[i] до wait_vertex[j] 
-        // для всех пар (i, j) где i < j, с весом, равным суммарному времени проезда от остановки i до j на этом маршруте. 
-        // Это позволяет нам учесть время в пути на автобусе между остановками при построении маршрута. 
-        // Например, если у нас есть маршрут X, который проходит через остановки A, B и C, то мы добавим рёбра
-        // от ride_vertex[A] до wait_vertex[B] и от ride_vertex[A] до wait_vertex[C] с весами, соответствующими 
-        // времени в пути от A до B и от A до C на маршруте X, а также рёбра от ride_vertex[B] до wait_vertex[C] с весом,
-        // соответствующим времени в пути от B до C на маршруте X. 
         for (const auto& bus : buses) {
             const auto& bus_stops = bus.stops;
             size_t stop_count = bus_stops.size();
