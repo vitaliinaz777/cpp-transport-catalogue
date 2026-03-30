@@ -105,7 +105,7 @@ public:
     // и возвращает std::optional<RouteResult>, который содержит общее время в пути и последовательность действий 
     // для достижения цели, или std::nullopt, если маршрут не найден (например, если одна из остановок не существует
     // или между ними нет возможного маршрута).
-    std::optional<RouteResult> BuildRoute(std::string_view from, std::string_view to) const {
+    std::optional<RouteResult> BuildOptimalRoute(std::string_view from, std::string_view to) const {
         const auto* stop_from = catalogue_.FindStop(from);
         const auto* stop_to = catalogue_.FindStop(to);
         if (!stop_from || !stop_to) {

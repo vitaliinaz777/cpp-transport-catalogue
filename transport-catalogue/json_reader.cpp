@@ -179,7 +179,7 @@ void JsonReader::ProcessStatRequests() {
                     .EndDict();
             }
             else {
-                auto route_result = transport_router_->BuildRoute(stop_from, stop_to);
+                auto route_result = transport_router_->BuildOptimalRoute(stop_from, stop_to);
                 if (!route_result) {
                     builder.StartDict()
                         .Key("request_id").Value(request_id)
